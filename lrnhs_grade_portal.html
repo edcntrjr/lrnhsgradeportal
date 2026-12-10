@@ -1,0 +1,2970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LRNHS Grade Portal — Lanting Region National High School</title>
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='47' fill='%232e1065'/%3E%3Ccircle cx='50' cy='50' r='42' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='50' r='31' fill='%23ffffff' stroke='%232e1065' stroke-width='2.5'/%3E%3Cpolygon points='50,24 67,33 64,57 50,68 36,57 33,33' fill='%23ffffff' stroke='%2315803d' stroke-width='3'/%3E%3Crect x='46' y='31' width='8' height='28' rx='2' fill='%231e293b'/%3E%3Cpath d='M50 18 C54 23, 55 28, 50 31 C45 28, 46 23, 50 18 Z' fill='%23ea580c'/%3E%3Cpath d='M36 45 L50 48 L64 45 L64 56 L50 59 L36 56 Z' fill='%23ffffff' stroke='%230f294a' stroke-width='2'/%3E%3Ctext x='50' y='83' text-anchor='middle' font-family='Arial,sans-serif' font-size='9' font-weight='bold' fill='%232e1065'%3ELRNHS%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .sticky-col-1 { position: sticky; left: 0; z-index: 20; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter { animation: slideUp 0.22s ease-out forwards; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+      #print-preview-modal {
+        position: static !important;
+        background: white !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      #print-preview-dialog {
+        box-shadow: none !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        border-radius: 0 !important;
+        border: none !important;
+      }
+      #print-preview-scroll { overflow: visible !important; padding: 0 !important; background: white !important; }
+      #print-preview-paper { box-shadow: none !important; padding: 0 !important; max-width: 100% !important; border: none !important; }
+      .sf9-card-page { page-break-after: always; break-after: page; }
+      .sf9-card-page:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
+
+  <!-- ========================================================= -->
+  <!-- 1. PUBLIC PORTAL GATEWAY (DEFAULT LANDING SCREEN)         -->
+  <!-- ========================================================= -->
+  <div id="portal-gateway-view" class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-900 via-[#0f294a] to-slate-950 text-white p-4 sm:p-8">
+    <div class="max-w-5xl w-full mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img id="gateway-top-logo" alt="LRNHS Seal" class="w-11 h-11 rounded-full bg-white p-0.5 object-contain shadow-md border border-white/30" />
+        <div>
+          <div class="font-extrabold text-sm sm:text-base tracking-tight">Lanting Region National High School</div>
+          <div class="text-[11px] text-blue-200">School ID: 300580 • Roxas, Isabela • SY 2026–2027</div>
+        </div>
+      </div>
+      <span id="gateway-db-pill" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-white/10 border border-white/15 text-blue-100">
+        Grade Portal Ready
+      </span>
+    </div>
+
+    <div class="max-w-4xl w-full mx-auto my-auto py-8 space-y-6">
+      <div class="text-center space-y-2 max-w-2xl mx-auto">
+        <span class="inline-block text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-blue-500/20 text-blue-200 border border-blue-400/30">
+          Official Digital Academic &amp; Grade Hub
+        </span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Welcome to LRNHS Grade Portal</h1>
+        <p class="text-xs sm:text-sm text-slate-300">
+          Please choose your portal below to continue. Database records are restricted to authorized LRNHS faculty and enrolled learners.
+        </p>
+      </div>
+
+      <!-- Portal Choice Cards -->
+      <div id="gateway-choice-cards" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Teacher Card -->
+        <div class="bg-white/95 text-slate-900 rounded-3xl p-6 sm:p-7 shadow-2xl border border-white/20 flex flex-col justify-between space-y-5">
+          <div class="space-y-2.5">
+            <div class="w-12 h-12 rounded-2xl bg-[#0f294a] text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+              👩‍🏫
+            </div>
+            <h2 class="text-lg font-extrabold text-slate-900">Teacher &amp; Adviser Portal</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Manage SF1 Masterlists, DepEd Class Records (DO 8, s. 2015), SF2 Attendance, SF9 Report Cards, and DepEd Google Drive database sync.
+            </p>
+          </div>
+          <div class="space-y-2">
+            <button onclick="openTeacherAuthBox('login')" class="w-full py-3 rounded-2xl bg-[#0f294a] hover:bg-slate-800 text-white text-xs font-bold shadow-md transition">
+              Sign In as Teacher / Admin
+            </button>
+            <button onclick="openTeacherAuthBox('signup')" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+              New LRNHS Teacher? Request Access
+            </button>
+          </div>
+        </div>
+
+        <!-- Student Card -->
+        <div class="bg-white/95 text-slate-900 rounded-3xl p-6 sm:p-7 shadow-2xl border border-white/20 flex flex-col justify-between space-y-5">
+          <div class="space-y-2.5">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+              🎓
+            </div>
+            <h2 class="text-lg font-extrabold text-slate-900">Student &amp; Parent Portal</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Sign up using your unique 12-digit LRN to view your Term 1–3 grades, detailed Written Works &amp; Performance Task scores, attendance, and SF9 progress card.
+            </p>
+          </div>
+          <div class="space-y-2">
+            <button onclick="enterStudentPortal('login')" class="w-full py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow-md transition">
+              Student Sign In (LRN + PIN)
+            </button>
+            <button onclick="enterStudentPortal('signup')" class="w-full py-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-semibold transition">
+              First Time? Student Sign Up
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Teacher Auth / Request Access Panel -->
+      <div id="gateway-teacher-auth" class="hidden max-w-md mx-auto bg-white text-slate-900 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h3 id="t-auth-title" class="text-base font-extrabold text-slate-900">Teacher Portal Sign In</h3>
+            <p id="t-auth-sub" class="text-[11px] text-slate-500">Enter your DepEd email &amp; unique PIN, or Head Admin passcode.</p>
+          </div>
+          <button onclick="closeTeacherAuthBox()" class="text-xs font-semibold text-slate-500 hover:text-slate-900 px-2.5 py-1 rounded-lg bg-slate-100">← Back</button>
+        </div>
+
+        <!-- Teacher Login Form -->
+        <form id="teacher-login-form" onsubmit="handleTeacherLogin(event)" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">DepEd Email or Role</label>
+            <input type="text" id="t-login-email" placeholder="juan.delacruz@deped.gov.ph (or leave blank for Admin)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Teacher Unique PIN / Master Admin Passcode *</label>
+            <input type="password" id="t-login-pin" required placeholder="Enter your PIN or Master Passcode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none font-mono" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#0f294a] hover:bg-slate-800 text-white font-bold shadow-sm transition">
+            Unlock Teacher Workspace
+          </button>
+          <p class="text-[11px] text-slate-400 text-center">Default Head Admin Passcode: <strong class="text-slate-600 font-mono">LRNHS2026</strong></p>
+        </form>
+
+        <!-- Co-Teacher Registration Request Form -->
+        <form id="teacher-signup-form" onsubmit="handleTeacherAccessRequest(event)" class="hidden space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Full Name (with Middle Initial) *</label>
+            <input type="text" id="t-req-name" required placeholder="MARIA CLARA S. REYES" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none uppercase" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Official DepEd Email (@deped.gov.ph) *</label>
+            <input type="email" id="t-req-email" required placeholder="mariaclara.reyes@deped.gov.ph" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Subject / Advisory Assignment *</label>
+            <input type="text" id="t-req-role" required placeholder="e.g., Grade 8 Science / Grade 9 Adviser" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold shadow-sm transition">
+            Submit Teacher Access Request
+          </button>
+          <p class="text-[11px] text-slate-500 text-center">Your Head Admin will review your request and send your unique Teacher PIN.</p>
+        </form>
+      </div>
+    </div>
+
+    <footer class="max-w-5xl w-full mx-auto text-center text-[11px] text-blue-200/70">
+      LRNHS Grade Portal • DepEd Order No. 8, s. 2015 Compliant • Lanting Region National High School
+    </footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 2. STUDENT & PARENT PORTAL VIEW                           -->
+  <!-- ========================================================= -->
+  <div id="student-portal-view" class="hidden min-h-screen flex flex-col bg-slate-50">
+    <header class="bg-[#0f294a] text-white py-3.5 px-4 sm:px-8 shadow-sm no-print">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img id="student-header-logo" alt="LRNHS Seal" class="w-10 h-10 rounded-full bg-white p-0.5 object-contain border border-white/25" />
+          <div>
+            <h1 class="font-bold text-sm sm:text-base">LRNHS Grade Portal — Student View</h1>
+            <p class="text-[11px] text-blue-200">Lanting Region National High School • SY 2026–2027</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="student-logout-btn" onclick="logoutStudentPortal()" class="hidden px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">Sign Out</button>
+          <button onclick="returnToGateway()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">← Portal Home</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-6">
+      <!-- Student Login & Self-Sign-Up Card -->
+      <div id="student-auth-card" class="max-w-md mx-auto bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-7 space-y-5 mt-4">
+        <div class="flex rounded-xl bg-slate-100 p-1">
+          <button id="stu-tab-login" onclick="switchStudentAuthMode('login')" class="flex-1 py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">Sign In</button>
+          <button id="stu-tab-signup" onclick="switchStudentAuthMode('signup')" class="flex-1 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-900 transition">Student Sign Up</button>
+        </div>
+
+        <!-- Student Sign In -->
+        <form id="student-login-form" onsubmit="handleStudentPortalLogin(event)" class="space-y-3.5 text-xs">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Student Account Sign In</h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">Enter your 12-digit LRN and your personal Student PIN.</p>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">12-Digit Learner Reference Number (LRN) *</label>
+            <input type="text" id="stu-login-lrn" required maxlength="12" placeholder="e.g., 103632180031" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Student PIN *</label>
+            <input type="password" id="stu-login-pin" required maxlength="8" placeholder="Enter your 4–8 digit PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none font-mono" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold shadow-sm transition">
+            View My Grades &amp; Class Record
+          </button>
+          <p class="text-[11px] text-slate-400 text-center">Forgot your PIN? Ask your Class Adviser to reset your PIN on the masterlist.</p>
+        </form>
+
+        <!-- Student Self-Sign-Up -->
+        <form id="student-signup-form" onsubmit="handleStudentPortalSignup(event)" class="hidden space-y-3.5 text-xs">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Create Student Account</h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">Each enrolled LRN can register one unique account.</p>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">12-Digit LRN (Username) *</label>
+            <input type="text" id="stu-reg-lrn" required maxlength="12" placeholder="103632180031" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Confirm Last Name *</label>
+            <input type="text" id="stu-reg-lastname" required placeholder="e.g., SALAZAR" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none uppercase" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Create PIN (4–8 digits) *</label>
+              <input type="password" id="stu-reg-pin" required minlength="4" maxlength="8" placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none font-mono" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Confirm PIN *</label>
+              <input type="password" id="stu-reg-pin2" required minlength="4" maxlength="8" placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none font-mono" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#0f294a] hover:bg-slate-800 text-white font-bold shadow-sm transition">
+            Register &amp; Open My Portal
+          </button>
+        </form>
+      </div>
+
+      <!-- Authenticated Student Dashboard -->
+      <div id="student-dashboard-content" class="hidden space-y-5"></div>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 3. TEACHER & ADVISER WORKSPACE VIEW                       -->
+  <!-- ========================================================= -->
+  <div id="teacher-workspace-view" class="hidden min-h-screen flex flex-col">
+    <!-- TOP NAVIGATION BAR -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 no-print">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand / School Logo -->
+        <div class="flex items-center gap-3">
+          <img id="teacher-header-logo" onclick="openLogoModal()" title="Click to upload custom LRNHS logo & favicon" alt="LRNHS Seal" class="w-10 h-10 rounded-full bg-white p-0.5 object-contain border border-slate-200 shadow-sm cursor-pointer hover:scale-105 transition" />
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="font-bold text-sm sm:text-[15px] text-slate-900 tracking-tight">LRNHS Grade Portal</h1>
+              <span id="teacher-role-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#0f294a] border border-blue-200">Head Admin</span>
+              <span id="save-indicator" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Saved locally</span>
+            </div>
+            <p class="text-[11px] text-slate-500">Lanting Region National High School (ID: 300580) • Roxas, Isabela</p>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Section Switcher -->
+          <div class="flex items-center bg-slate-100/90 rounded-xl p-1 border border-slate-200/80">
+            <label for="section-selector" class="text-[11px] font-semibold text-slate-500 px-2">Section</label>
+            <select id="section-selector" onchange="switchSection(this.value)" class="bg-white text-slate-800 text-xs font-bold rounded-lg px-2.5 py-1.5 border border-slate-200 outline-none cursor-pointer shadow-sm"></select>
+            <button onclick="openSectionModal()" class="ml-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">+ New</button>
+            <button onclick="openManageSectionsModal()" class="ml-1 px-2 py-1.5 rounded-lg hover:bg-slate-200/80 text-slate-600 text-xs font-medium transition">Manage</button>
+          </div>
+
+          <!-- Term Switcher -->
+          <div class="flex items-center bg-slate-100/90 rounded-xl p-1 border border-slate-200/80">
+            <div id="term-pills" class="flex items-center gap-0.5">
+              <button onclick="switchTerm('T1')" data-term="T1" class="term-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">Term 1</button>
+              <button onclick="switchTerm('T2')" data-term="T2" class="term-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">Term 2</button>
+              <button onclick="switchTerm('T3')" data-term="T3" class="term-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">Term 3</button>
+            </div>
+          </div>
+
+          <!-- Teacher Approvals, Google Drive Sync, Logo & Lock -->
+          <div class="flex flex-wrap items-center gap-1.5 pl-1 border-l border-slate-200">
+            <button id="btn-teacher-approvals" onclick="openTeacherApprovalsModal()" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition">
+              👩‍🏫 Teachers <span id="pending-teachers-badge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px]">0</span>
+            </button>
+            <button onclick="openGoogleSyncModal()" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#0f294a] border border-blue-200 text-xs font-bold transition">
+              G Drive Sync
+            </button>
+            <button onclick="openLogoModal()" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition">
+              🎨 Logo &amp; Favicon
+            </button>
+            <button onclick="exportBackupJSON()" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition">Backup</button>
+            <label class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold cursor-pointer transition">
+              Restore
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+            <button onclick="lockTeacherPortal()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              Lock
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Module Tabs -->
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 flex items-center gap-6 overflow-x-auto">
+        <button onclick="switchTab('learners')" data-tab="learners" class="nav-tab-btn py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition">
+          Learners (SF1)
+        </button>
+        <button onclick="switchTab('class-record')" data-tab="class-record" class="nav-tab-btn py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition">
+          Class Record (DO 8)
+        </button>
+        <button onclick="switchTab('attendance')" data-tab="attendance" class="nav-tab-btn py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition">
+          Attendance (SF2)
+        </button>
+        <button onclick="switchTab('core-values')" data-tab="core-values" class="nav-tab-btn py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition">
+          Core Values &amp; Remarks (SF9)
+        </button>
+        <button onclick="switchTab('instructions')" data-tab="instructions" class="nav-tab-btn py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition">
+          📘 Instructions &amp; Guide
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- KPI SUMMARY BAR -->
+      <section id="kpi-strip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 no-print"></section>
+
+      <!-- TAB 1: LEARNERS DIRECTORY (SF1) -->
+      <section id="tab-learners" class="tab-panel space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Learners Directory &amp; Advisory Masterlist (SF1)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Unique 12-digit LRNs enforced. Use <strong>Reset PIN</strong> if a student forgets their Student Portal passcode.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="learner-search" oninput="renderLearnersTab()" placeholder="Search LRN, name, or guardian..." class="text-xs px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-400 outline-none w-48 sm:w-60 transition" />
+            <button onclick="openLearnerModal()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">+ Add Learner</button>
+            <button onclick="document.getElementById('import-modal').classList.remove('hidden')" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition">Import Excel/CSV</button>
+            <button onclick="printAllSF9Cards()" class="px-3.5 py-2 rounded-xl bg-[#0f294a] hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">Batch Print SF9</button>
+            <button onclick="exportLearnersCSV()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition">Export CSV</button>
+            <button onclick="printLearnersReport()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-semibold transition">Print Masterlist</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider">
+                  <th class="py-3 px-4 w-12">#</th>
+                  <th class="py-3 px-4">LRN (Unique)</th>
+                  <th class="py-3 px-4">Learner's Full Name</th>
+                  <th class="py-3 px-4">Sex</th>
+                  <th class="py-3 px-4">Age</th>
+                  <th class="py-3 px-4">Parent / Guardian &amp; Contact</th>
+                  <th class="py-3 px-4 text-center">Term Gen. Avg</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="learners-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DEPED CLASS RECORD (DO 8, s. 2015) -->
+      <section id="tab-class-record" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label for="subject-selector" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Learning Area / Subject</label>
+              <select id="subject-selector" onchange="switchSubject(this.value)" class="text-xs font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 outline-none cursor-pointer focus:border-slate-400"></select>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80">
+              <span class="text-[11px] font-semibold text-slate-500">Weights:</span>
+              <label class="text-[11px] font-bold text-blue-800 flex items-center gap-1">
+                WW <input type="number" id="weight-ww" min="0" max="100" onchange="updateSubjectWeights()" class="w-10 text-center bg-white border border-blue-200 rounded py-0.5 text-xs font-extrabold" />%
+              </label>
+              <label class="text-[11px] font-bold text-emerald-800 flex items-center gap-1">
+                PT <input type="number" id="weight-pt" min="0" max="100" onchange="updateSubjectWeights()" class="w-10 text-center bg-white border border-emerald-200 rounded py-0.5 text-xs font-extrabold" />%
+              </label>
+              <label class="text-[11px] font-bold text-purple-700 flex items-center gap-1">
+                QA <input type="number" id="weight-qa" min="0" max="100" onchange="updateSubjectWeights()" class="w-10 text-center bg-white border border-slate-300 rounded py-0.5 text-xs font-extrabold" />%
+              </label>
+              <span id="weight-total-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">100%</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportClassRecordCSV()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition">Export CSV</button>
+            <button onclick="printClassRecordSheet()" class="px-3.5 py-2 rounded-xl bg-[#0f294a] hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">Print Class Record</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
+          <div class="px-4 py-2.5 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <span>Tip: Edit the amber <strong>HIGHEST POSSIBLE SCORE (HPS)</strong> row first. Students see these exact scores in their Student Portal.</span>
+            <span id="cr-term-badge" class="font-bold text-[#0f294a]"></span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse" id="class-record-table"></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DAILY ATTENDANCE (SF2) -->
+      <section id="tab-attendance" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">School Form 2 (SF2) — Daily Attendance Tracker</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Click any weekday cell to cycle: <span class="font-bold text-emerald-700">P (Present)</span> → <span class="font-bold text-rose-700">A (Absent)</span> → <span class="font-bold text-amber-700">L (Late)</span> → <span class="font-bold text-blue-800">E (Excused)</span> → Blank.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+              <label for="att-month" class="text-[11px] font-semibold text-slate-500">Month</label>
+              <input type="month" id="att-month" onchange="renderAttendanceTab()" class="text-xs font-bold text-slate-800 bg-transparent outline-none cursor-pointer" />
+            </div>
+            <button onclick="markTodayAllPresent()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition">Mark Today All Present</button>
+            <button onclick="printSF2Report()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-semibold transition">Print SF2 Sheet</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse" id="attendance-table"></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CORE VALUES & REMARKS (SF9) -->
+      <section id="tab-core-values" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">DepEd Core Values &amp; Adviser Narrative Remarks (SF9)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Ratings: <strong>AO</strong> (Always Observed), <strong>SO</strong> (Sometimes Observed), <strong>RO</strong> (Rarely Observed), <strong>NO</strong> (Not Observed).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="setAllCoreValuesAO()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">Set All AO (Current Term)</button>
+            <button onclick="autoGenerateAllRemarks()" class="px-3.5 py-2 rounded-xl bg-[#0f294a] hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">Auto-Generate All Remarks</button>
+          </div>
+        </div>
+
+        <div id="core-values-list" class="grid grid-cols-1 gap-4"></div>
+      </section>
+
+      <!-- TAB 5: TEACHER INSTRUCTIONS & QUICK-START GUIDE -->
+      <section id="tab-instructions" class="tab-panel hidden space-y-5">
+        <div class="bg-gradient-to-r from-[#0f294a] to-slate-800 text-white rounded-2xl p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1 max-w-2xl">
+            <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-white/15 text-blue-100">Faculty &amp; Adviser Handbook</span>
+            <h2 class="text-lg font-extrabold tracking-tight">LRNHS Grade Portal — Teacher Guide &amp; Workflow</h2>
+            <p class="text-xs text-blue-100/90 leading-relaxed">
+              Welcome to the Lanting Region National High School Grade Portal. Follow the 6-step workflow below to manage your sections, encode DepEd grades, approve co-teachers, and publish live grades to the Student Portal.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openGoogleSyncModal()" class="px-3.5 py-2 rounded-xl bg-white text-[#0f294a] hover:bg-blue-50 text-xs font-bold shadow-sm transition">Open G Drive Sync</button>
+            <button onclick="openLogoModal()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-semibold transition">Upload School Seal</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Step 1 -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="w-7 h-7 rounded-lg bg-blue-50 text-[#0f294a] font-extrabold text-xs flex items-center justify-center border border-blue-200">1</span>
+              <button onclick="switchTab('learners')" class="text-[11px] font-bold text-[#0f294a] hover:underline">Go to Learners →</button>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">Advisory Sections &amp; SF1 Masterlist</h3>
+            <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+              <li>Use the top <strong>Section</strong> dropdown (or click <strong>+ New</strong>) to create or switch advisory classes.</li>
+              <li>Add learners individually or click <strong>Import Excel/CSV</strong>. Every learner must have a <strong>unique 12-digit LRN</strong>—duplicate LRNs are automatically blocked.</li>
+              <li>If a student forgets their Student Portal passcode, click <strong>Reset PIN</strong> next to their name so they can register a new PIN.</li>
+            </ul>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 font-extrabold text-xs flex items-center justify-center border border-emerald-200">2</span>
+              <button onclick="switchTab('class-record')" class="text-[11px] font-bold text-emerald-700 hover:underline">Go to Class Record →</button>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">DepEd Class Record (DO 8, s. 2015)</h3>
+            <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+              <li>Select your <strong>Term (Term 1–3)</strong> at the top bar and choose your <strong>Learning Area / Subject</strong>.</li>
+              <li>Set the amber <strong>HIGHEST POSSIBLE SCORE (HPS)</strong> row first, then encode raw scores for Written Works (W1–W5), Performance Tasks (P1–P4), and Quarterly Exam (QA).</li>
+              <li>Initial and DepEd Transmuted Grades calculate automatically and appear live inside each student's portal.</li>
+            </ul>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-800 font-extrabold text-xs flex items-center justify-center border border-amber-200">3</span>
+              <button onclick="switchTab('attendance')" class="text-[11px] font-bold text-amber-700 hover:underline">Go to Attendance →</button>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">Daily Attendance (SF2) &amp; SF9 Cards</h3>
+            <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+              <li>In <strong>Attendance (SF2)</strong>, click any weekday cell to cycle <strong>P → A → L → E</strong>, or click <strong>Mark Today All Present</strong>.</li>
+              <li>In <strong>Core Values &amp; Remarks (SF9)</strong>, rate AO/SO/RO/NO and click <strong>Auto-Generate All Remarks</strong>.</li>
+              <li>Click <strong>SF9 Card</strong> or <strong>Batch Print SF9</strong> in the Learners tab to inline-edit and print official report cards.</li>
+            </ul>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="w-7 h-7 rounded-lg bg-purple-50 text-purple-800 font-extrabold text-xs flex items-center justify-center border border-purple-200">4</span>
+              <button onclick="openTeacherApprovalsModal()" class="text-[11px] font-bold text-purple-700 hover:underline">Open Approvals →</button>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">Co-Teacher Access &amp; Unique PINs</h3>
+            <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+              <li>Co-teachers from LRNHS can click <strong>New LRNHS Teacher? Request Access</strong> on the main Portal Gateway.</li>
+              <li>As Head Admin (default passcode: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">LRNHS2026</code>), click <strong>👩‍🏫 Teachers</strong> in the top bar to review pending requests.</li>
+              <li>Click <strong>Approve &amp; Generate PIN</strong> to create a unique 6-digit PIN and share it privately with that teacher.</li>
+            </ul>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-800 font-extrabold text-xs flex items-center justify-center border border-sky-200">5</span>
+              <button onclick="openGoogleSyncModal()" class="text-[11px] font-bold text-sky-700 hover:underline">Configure Drive →</button>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">DepEd Google Drive &amp; Live Student Portal</h3>
+            <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+              <li>Click <strong>G Drive Sync</strong>, enter your Google OAuth Client ID, sign in with your DepEd Google Account, and click <strong>Save Now to Drive</strong>.</li>
+              <li>Click <strong>Copy Public Student Portal Link</strong> and share that URL with your students and parents.</li>
+              <li>Students sign up using their <strong>12-digit LRN + Last Name</strong> and create their own PIN to check their scores anytime.</li>
+            </ul>
+          </div>
+
+          <!-- Step 6 -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-800 font-extrabold text-xs flex items-center justify-center border border-slate-300">6</span>
+              <button onclick="openLogoModal()" class="text-[11px] font-bold text-slate-700 hover:underline">Change Logo →</button>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">School Seal, Favicon &amp; Backups</h3>
+            <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+              <li>Click <strong>🎨 Logo &amp; Favicon</strong> in the top bar to upload your exact school seal image (<code>1.jpg</code> or <code>.png</code>) for the browser tab icon, headers, and SF9 forms.</li>
+              <li>Always click <strong>Backup</strong> periodically to download a local <code>.json</code> safety copy of your records.</li>
+              <li>Click <strong>Lock</strong> when stepping away from a shared school computer.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODALS                                                    -->
+  <!-- ========================================================= -->
+
+  <!-- 1. Add / Edit Learner Modal -->
+  <div id="learner-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="learner-modal-title" class="text-sm font-bold text-slate-900">Add New Learner</h3>
+        <button onclick="closeModal('learner-modal')" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">&times;</button>
+      </div>
+      <form id="learner-form" onsubmit="saveLearnerForm(event)" class="p-5 space-y-3.5 text-xs">
+        <input type="hidden" id="lf-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Unique 12-Digit LRN *</label>
+            <input type="text" id="lf-lrn" required maxlength="12" placeholder="103632180000" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-400 outline-none font-mono" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Sex *</label>
+              <select id="lf-sex" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Age *</label>
+              <input type="number" id="lf-age" required min="10" max="25" value="13" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none" />
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Full Name (LAST NAME, FIRST NAME, MIDDLE NAME) *</label>
+          <input type="text" id="lf-name" required placeholder="DELA CRUZ, JUAN, SANTOS" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-400 outline-none uppercase" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Parent / Guardian</label>
+            <input type="text" id="lf-guardian" placeholder="Parent or Guardian Name" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Contact Number</label>
+            <input type="text" id="lf-contact" placeholder="0917-000-0000" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Home Address</label>
+            <input type="text" id="lf-address" placeholder="Barangay, Roxas, Isabela" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Student Portal PIN (Optional)</label>
+            <div class="flex items-center gap-1.5">
+              <input type="text" id="lf-pin" maxlength="8" placeholder="Set or clear PIN" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none font-mono" />
+              <button type="button" onclick="clearLearnerModalPIN()" class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold whitespace-nowrap transition">Reset PIN</button>
+            </div>
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('learner-modal')" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800">Save Learner</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Excel/CSV Bulk Import Modal -->
+  <div id="import-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden p-5 space-y-4 text-xs">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-bold text-slate-900">Import Learners (Excel / CSV)</h3>
+        <button onclick="closeModal('import-modal')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <p class="text-slate-600">Upload an <code>.xlsx</code> or <code>.csv</code> file with columns: <strong>LRN, Name, Sex, Age, Guardian, Contact, Address</strong>. Duplicate LRNs are automatically blocked.</p>
+      <label class="block w-full py-6 border-2 border-dashed border-slate-300 rounded-2xl text-center cursor-pointer hover:bg-slate-50 transition">
+        <span class="font-bold text-[#0f294a]">Click to select Excel (.xlsx) or CSV file</span>
+        <input type="file" accept=".xlsx,.xls,.csv" onchange="handleImportLearnersFile(event)" class="hidden" />
+      </label>
+    </div>
+  </div>
+
+  <!-- 3. Learner 360° Profile Modal -->
+  <div id="profile-360-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="p360-title" class="text-sm font-bold text-slate-900">Learner 360° Summary</h3>
+          <p id="p360-subtitle" class="text-[11px] text-slate-500"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="p360-sf9-btn" class="px-3 py-1.5 rounded-lg bg-[#0f294a] text-white text-xs font-semibold hover:bg-slate-800">Open SF9 Report Card</button>
+          <button onclick="closeModal('profile-360-modal')" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">&times;</button>
+        </div>
+      </div>
+      <div id="p360-body" class="p-5 overflow-y-auto space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- 4. Add / Edit Section Modal -->
+  <div id="section-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="section-modal-title" class="text-sm font-bold text-slate-900">Add New Advisory Section</h3>
+        <button onclick="closeModal('section-modal')" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">&times;</button>
+      </div>
+      <form id="section-form" onsubmit="saveSectionForm(event)" class="p-5 space-y-3.5 text-xs">
+        <input type="hidden" id="sf-id" />
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Grade Level *</label>
+            <select id="sf-grade" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 outline-none">
+              <option value="7">Grade 7</option>
+              <option value="8" selected>Grade 8</option>
+              <option value="9">Grade 9</option>
+              <option value="10">Grade 10</option>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="block font-semibold text-slate-600 mb-1">Section Name *</label>
+            <input type="text" id="sf-name" required placeholder="e.g., ONYX, SAPPHIRE" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none uppercase" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Class Adviser *</label>
+          <input type="text" id="sf-teacher" required value="EDDIE A. CANTOR JR." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none uppercase" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">School Head / Principal *</label>
+          <input type="text" id="sf-head" required value="MARLOU B. YADAO, PhD" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('section-modal')" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800">Save Section</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Manage Sections List Modal -->
+  <div id="manage-sections-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Manage Advisory Sections</h3>
+        <button onclick="closeModal('manage-sections-modal')" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">&times;</button>
+      </div>
+      <div id="manage-sections-list" class="p-5 space-y-2.5 max-h-96 overflow-y-auto text-xs"></div>
+    </div>
+  </div>
+
+  <!-- 6. Teacher Approvals & Unique PIN Manager Modal -->
+  <div id="teacher-approvals-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">LRNHS Faculty Access &amp; Unique Teacher PINs</h3>
+          <p class="text-[11px] text-slate-500">Approve co-teacher requests and assign unique PINs.</p>
+        </div>
+        <button onclick="closeModal('teacher-approvals-modal')" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">&times;</button>
+      </div>
+      <div id="teacher-approvals-body" class="p-5 overflow-y-auto space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- 7. Google Drive Sync & Public Student Portal Link Modal -->
+  <div id="google-sync-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden p-5 space-y-4 text-xs">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">DepEd Google Drive Database &amp; Student Portal Link</h3>
+          <p class="text-[11px] text-slate-500">Sync <code>LRNHS_Advisory_Database.json</code> to your Google Drive.</p>
+        </div>
+        <button onclick="closeModal('google-sync-modal')" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">&times;</button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block font-bold text-slate-700">Google OAuth Client ID</label>
+        <input type="text" id="gdrive-client-id" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-mono" />
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button onclick="connectGoogleDriveAccount()" class="px-4 py-2 rounded-xl bg-[#0f294a] hover:bg-slate-800 text-white font-bold transition">Sign In with Google</button>
+        <button onclick="saveDatabaseToGoogleDrive()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold transition">Save Now to Drive</button>
+        <button onclick="copyPublicStudentPortalLink()" class="px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 font-bold transition">Copy Public Student Portal Link</button>
+      </div>
+
+      <div id="gdrive-status-box" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+        Status: Ready to connect your DepEd Google Account.
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Custom School Logo & Favicon Modal -->
+  <div id="logo-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden p-5 space-y-4 text-xs">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-bold text-slate-900">School Logo &amp; Website Favicon</h3>
+        <button onclick="closeModal('logo-modal')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <div class="flex items-center gap-4">
+        <img id="logo-modal-preview" alt="School Seal Preview" class="w-20 h-20 rounded-full border border-slate-200 object-contain p-1 bg-white shadow-sm" />
+        <div class="space-y-2">
+          <p class="text-slate-600">Upload your exact <strong>1.jpg</strong> or <strong>.png</strong> school seal to update the browser tab favicon, Portal Gateway, headers, and SF9 report cards.</p>
+          <div class="flex gap-2">
+            <label class="px-3.5 py-2 rounded-xl bg-[#0f294a] hover:bg-slate-800 text-white font-bold cursor-pointer transition">
+              Upload Logo (1.jpg)
+              <input type="file" accept="image/*" onchange="handleCustomLogoUpload(event)" class="hidden" />
+            </label>
+            <button onclick="resetCustomLogo()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Universal Print & SF9 Preview Modal -->
+  <div id="print-preview-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-5">
+    <div id="print-preview-dialog" class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[95vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50 no-print">
+        <div>
+          <h3 id="print-modal-title" class="text-sm font-bold text-slate-900">Print Preview</h3>
+          <p class="text-[11px] text-slate-500">Click any text below to customize before printing or saving as PDF.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-[#0f294a] hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition">Print / Save PDF</button>
+          <button onclick="closeModal('print-preview-modal')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition">Close</button>
+        </div>
+      </div>
+      <div id="print-preview-scroll" class="p-4 sm:p-8 overflow-y-auto bg-slate-200/70 flex-1">
+        <div id="print-preview-paper" contenteditable="true" class="bg-white max-w-5xl mx-auto p-6 sm:p-8 rounded-xl shadow-md outline-none"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 no-print"></div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC (JAVASCRIPT)                            -->
+  <!-- ========================================================= -->
+  <script>
+    const STORAGE_KEY = 'lrnhs_advisory_system_v3';
+
+    const DEFAULT_SCHOOL_SEAL_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='56' fill='%232e1065'/%3E%3Ccircle cx='60' cy='60' r='48' fill='%23ffffff'/%3E%3Ccircle cx='60' cy='60' r='35' fill='%23ffffff' stroke='%232e1065' stroke-width='2.5'/%3E%3Cpolygon points='60,28 79,39 75,67 60,79 45,67 41,39' fill='%23ffffff' stroke='%2315803d' stroke-width='3'/%3E%3Crect x='55' y='36' width='10' height='32' rx='2' fill='%231e293b'/%3E%3Cpath d='M60 22 C65 28, 66 34, 60 37 C54 34, 55 28, 60 22 Z' fill='%23ea580c'/%3E%3Cpath d='M43 52 L60 56 L77 52 L77 65 L60 69 L43 65 Z' fill='%23ffffff' stroke='%230f294a' stroke-width='2'/%3E%3Ctext x='60' y='96' text-anchor='middle' font-family='Arial,sans-serif' font-size='9.5' font-weight='bold' fill='%232e1065'%3ELRNHS 2001%3C/text%3E%3C/svg%3E";
+
+    const DEFAULT_SUBJECTS = [
+      { name: 'Filipino', weights: { ww: 30, pt: 50, qa: 20 } },
+      { name: 'English', weights: { ww: 30, pt: 50, qa: 20 } },
+      { name: 'Mathematics', weights: { ww: 40, pt: 40, qa: 20 } },
+      { name: 'Science', weights: { ww: 40, pt: 40, qa: 20 } },
+      { name: 'Araling Panlipunan (AP)', weights: { ww: 30, pt: 50, qa: 20 } },
+      { name: 'Edukasyon sa Pagpapakatao (ESP)', weights: { ww: 30, pt: 50, qa: 20 } },
+      { name: 'Technology and Livelihood Education (TLE)', weights: { ww: 20, pt: 60, qa: 20 } },
+      { name: 'MAPEH', weights: { ww: 20, pt: 60, qa: 20 } },
+      { name: 'Music and Arts', weights: { ww: 20, pt: 60, qa: 20 } },
+      { name: 'Physical Education and Health', weights: { ww: 20, pt: 60, qa: 20 } }
+    ];
+
+    const CORE_VALUE_ITEMS = [
+      { key: 'md1', domain: '1. Maka-Diyos', statement: 'Expresses one’s spiritual beliefs while respecting the spiritual beliefs of others' },
+      { key: 'md2', domain: '1. Maka-Diyos', statement: 'Shows adherence to ethical principles by upholding truth' },
+      { key: 'mt1', domain: '2. Makatao', statement: 'Is sensitive to individual, social, and cultural differences' },
+      { key: 'mt2', domain: '2. Makatao', statement: 'Demonstrates contributions toward solidarity' },
+      { key: 'mk1', domain: '3. Makakalikasan', statement: 'Cares for the environment and utilizes resources wisely, judiciously, and economically' },
+      { key: 'mk2', domain: '3. Makakalikasan', statement: 'Maintains a clean and orderly learning environment' },
+      { key: 'mb1', domain: '4. Makabansa', statement: 'Demonstrates pride in being a Filipino; exercises the rights and responsibilities of a Filipino citizen' },
+      { key: 'mb2', domain: '4. Makabansa', statement: 'Demonstrates appropriate behavior in carrying out activities in the school, community, and country' }
+    ];
+
+    const BEHAVIOR_TAGS = [
+      { id: 'pos_kind', label: 'Respectful & Courteous', type: 'pos' },
+      { id: 'pos_coop', label: 'Active & Cooperative', type: 'pos' },
+      { id: 'pos_eco', label: 'Eco-Conscious', type: 'pos' },
+      { id: 'pos_lead', label: 'Shows Leadership', type: 'pos' },
+      { id: 'pos_punct', label: 'Punctual & Diligent', type: 'pos' },
+      { id: 'neg_late', label: 'Needs Punctuality Follow-up', type: 'neg' },
+      { id: 'neg_task', label: 'Needs Output Completion', type: 'neg' }
+    ];
+
+    const DEPED_TRANSMUTATION_TABLE = [
+      [100.00, 100], [98.40, 99], [96.80, 98], [95.20, 97], [93.60, 96],
+      [92.00, 95], [90.40, 94], [88.80, 93], [87.20, 92], [85.60, 91],
+      [84.00, 90], [82.40, 89], [80.80, 88], [79.20, 87], [77.60, 86],
+      [76.00, 85], [74.40, 84], [72.80, 83], [71.20, 82], [69.60, 81],
+      [68.00, 80], [66.40, 79], [64.80, 78], [63.20, 77], [61.60, 76],
+      [60.00, 75], [56.00, 74], [52.00, 73], [48.00, 72], [44.00, 71],
+      [40.00, 70], [36.00, 69], [32.00, 68], [28.00, 67], [24.00, 66],
+      [20.00, 65], [16.00, 64], [12.00, 63], [8.00, 62], [4.00, 61], [0.00, 60]
+    ];
+
+    function transmuteGrade(initialGrade) {
+      if (initialGrade === null || initialGrade === undefined || isNaN(initialGrade)) return null;
+      const clamped = Math.max(0, Math.min(100, Number(initialGrade)));
+      for (const [minScore, transmuted] of DEPED_TRANSMUTATION_TABLE) {
+        if (clamped >= minScore) return transmuted;
+      }
+      return 60;
+    }
+
+    function createBlankCoreValues() {
+      const makeTerm = () => ({
+        md1: 'AO', md2: 'AO', mt1: 'AO', mt2: 'AO',
+        mk1: 'AO', mk2: 'AO', mb1: 'AO', mb2: 'AO',
+        pos: [], neg: [], remark: ''
+      });
+      return { T1: makeTerm(), T2: makeTerm(), T3: makeTerm() };
+    }
+
+    function createBlankSubjectData(weights) {
+      const makeTerm = () => ({
+        hps: { ww: [15, 20, 15, 20, 10], pt: [30, 40, 30, 50], qa: 50 },
+        scores: {}
+      });
+      return {
+        weights: { ...weights },
+        terms: { T1: makeTerm(), T2: makeTerm(), T3: makeTerm() }
+      };
+    }
+
+    function getSeedData() {
+      const subjects = {};
+      DEFAULT_SUBJECTS.forEach(s => {
+        subjects[s.name] = createBlankSubjectData(s.weights);
+        subjects[s.name].terms.T1.scores['lrn-1'] = { ww: [13, 18, 14, 17, 9], pt: [27, 36, 28, 45], qa: 45 };
+        subjects[s.name].terms.T1.scores['lrn-2'] = { ww: [11, 15, 12, 15, 8], pt: [24, 32, 24, 40], qa: 39 };
+      });
+
+      return {
+        schemaVersion: 3,
+        adminPasscode: 'LRNHS2026',
+        schoolLogo: '',
+        googleClientId: '',
+        googleDriveFileId: '',
+        teachers: [],
+        activeSectionId: 'sec-onyx',
+        activeTerm: 'T1',
+        activeTab: 'learners',
+        activeSubject: 'Filipino',
+        sections: [
+          {
+            id: 'sec-onyx',
+            grade: '8',
+            name: 'ONYX',
+            teacher: 'EDDIE A. CANTOR JR.',
+            schoolHead: 'MARLOU B. YADAO, PhD',
+            learners: [
+              {
+                id: 'lrn-1',
+                lrn: '103632180031',
+                name: 'SALAZAR, RHEA MAE, ALONZO',
+                sex: 'Female',
+                age: 13,
+                guardian: 'Elena A. Salazar',
+                contact: '0917-555-0131',
+                address: 'Lanting, Roxas, Isabela',
+                portalPin: '',
+                portalRegistered: false,
+                attendance: {},
+                coreValues: {
+                  ...createBlankCoreValues(),
+                  T1: {
+                    md1: 'AO', md2: 'AO', mt1: 'AO', mt2: 'AO',
+                    mk1: 'AO', mk2: 'AO', mb1: 'AO', mb2: 'AO',
+                    pos: ['pos_kind', 'pos_coop'],
+                    neg: [],
+                    remark: 'Demonstrates commendable discipline, active participation, and respectful conduct in class.'
+                  }
+                }
+              },
+              {
+                id: 'lrn-2',
+                lrn: '103632180045',
+                name: 'DELA CRUZ, JOSHUA, RAMOS',
+                sex: 'Male',
+                age: 14,
+                guardian: 'Roberto R. Dela Cruz',
+                contact: '0918-555-0145',
+                address: 'San Antonio, Roxas, Isabela',
+                portalPin: '',
+                portalRegistered: false,
+                attendance: {},
+                coreValues: {
+                  ...createBlankCoreValues(),
+                  T1: {
+                    md1: 'AO', md2: 'SO', mt1: 'SO', mt2: 'AO',
+                    mk1: 'AO', mk2: 'SO', mb1: 'AO', mb2: 'SO',
+                    pos: ['pos_eco'],
+                    neg: [],
+                    remark: 'Shows steady progress; encouraged to sustain focus and timely submission of outputs.'
+                  }
+                }
+              }
+            ],
+            subjects
+          }
+        ]
+      };
+    }
+
+    let appState = loadState();
+    let currentTeacherSession = null;
+    let currentStudentSession = null;
+    let studentSelectedTerm = 'T1';
+    let googleAccessToken = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.sections) && parsed.sections.length > 0) {
+            return { ...getSeedData(), ...parsed };
+          }
+        }
+      } catch (e) {}
+      return getSeedData();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        const indicator = document.getElementById('save-indicator');
+        if (indicator) {
+          indicator.textContent = 'Saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+      } catch (e) {
+        showToast('Storage quota warning: Export a JSON backup.', 'rose');
+      }
+    }
+
+    function getActiveSection() {
+      return appState.sections.find(s => s.id === appState.activeSectionId) || appState.sections[0];
+    }
+
+    function getSortedLearners(section) {
+      const males = section.learners.filter(l => l.sex === 'Male').sort((a, b) => a.name.localeCompare(b.name));
+      const females = section.learners.filter(l => l.sex !== 'Male').sort((a, b) => a.name.localeCompare(b.name));
+      return { males, females, all: [...males, ...females] };
+    }
+
+    // =========================================================
+    // CUSTOM LOGO & FAVICON SYNC
+    // =========================================================
+
+    function applySchoolLogo() {
+      const src = appState.schoolLogo || DEFAULT_SCHOOL_SEAL_SVG;
+      ['gateway-top-logo', 'student-header-logo', 'teacher-header-logo', 'logo-modal-preview'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.src = src;
+      });
+      const fav = document.getElementById('dynamic-favicon');
+      if (fav) fav.href = src;
+    }
+
+    function openLogoModal() {
+      applySchoolLogo();
+      document.getElementById('logo-modal').classList.remove('hidden');
+    }
+
+    function handleCustomLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const size = 256;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, size, size);
+          appState.schoolLogo = canvas.toDataURL('image/png');
+          saveState();
+          applySchoolLogo();
+          showToast('School logo & website favicon updated!', 'emerald');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function resetCustomLogo() {
+      appState.schoolLogo = '';
+      saveState();
+      applySchoolLogo();
+      showToast('Reverted to default LRNHS emblem.', 'slate');
+    }
+
+    // =========================================================
+    // PUBLIC PORTAL GATEWAY & TEACHER AUTHENTICATION
+    // =========================================================
+
+    function showOnlyView(viewId) {
+      ['portal-gateway-view', 'student-portal-view', 'teacher-workspace-view'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
+    }
+
+    function returnToGateway() {
+      currentStudentSession = null;
+      showOnlyView('portal-gateway-view');
+    }
+
+    function openTeacherAuthBox(mode) {
+      document.getElementById('gateway-choice-cards').classList.add('hidden');
+      document.getElementById('gateway-teacher-auth').classList.remove('hidden');
+      const isLogin = mode === 'login';
+      document.getElementById('teacher-login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('teacher-signup-form').classList.toggle('hidden', isLogin);
+      document.getElementById('t-auth-title').textContent = isLogin ? 'Teacher Portal Sign In' : 'Request LRNHS Teacher Access';
+      document.getElementById('t-auth-sub').textContent = isLogin
+        ? 'Enter your DepEd email & unique PIN, or Head Admin passcode.'
+        : 'Submit your details for manual approval by the Head Admin.';
+    }
+
+    function closeTeacherAuthBox() {
+      document.getElementById('gateway-teacher-auth').classList.add('hidden');
+      document.getElementById('gateway-choice-cards').classList.remove('hidden');
+    }
+
+    function handleTeacherLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('t-login-email').value.trim().toLowerCase();
+      const pin = document.getElementById('t-login-pin').value.trim();
+
+      if (pin === (appState.adminPasscode || 'LRNHS2026')) {
+        currentTeacherSession = { role: 'admin', name: 'Head Admin' };
+        enterTeacherWorkspace();
+        return;
+      }
+
+      const teacher = (appState.teachers || []).find(
+        t => t.status === 'approved' && t.email.toLowerCase() === email && t.pin === pin
+      );
+      if (teacher) {
+        currentTeacherSession = { role: 'teacher', name: teacher.name, email: teacher.email };
+        enterTeacherWorkspace();
+        return;
+      }
+
+      showToast('Invalid Teacher Email/PIN or pending Admin approval.', 'rose');
+    }
+
+    function handleTeacherAccessRequest(e) {
+      e.preventDefault();
+      const name = document.getElementById('t-req-name').value.trim().toUpperCase();
+      const email = document.getElementById('t-req-email').value.trim().toLowerCase();
+      const role = document.getElementById('t-req-role').value.trim();
+
+      if (!appState.teachers) appState.teachers = [];
+      if (appState.teachers.some(t => t.email.toLowerCase() === email)) {
+        showToast('A request or account with this email already exists.', 'amber');
+        return;
+      }
+
+      appState.teachers.push({
+        id: 'tch-' + Date.now(),
+        name,
+        email,
+        role,
+        status: 'pending',
+        pin: ''
+      });
+      saveState();
+      e.target.reset();
+      closeTeacherAuthBox();
+      showToast('Access request submitted! Your Head Admin will provide your unique PIN.', 'emerald');
+    }
+
+    function enterTeacherWorkspace() {
+      showOnlyView('teacher-workspace-view');
+      const isAdmin = currentTeacherSession?.role === 'admin';
+      document.getElementById('teacher-role-badge').textContent = isAdmin
+        ? 'Head Admin'
+        : `Teacher: ${currentTeacherSession.name}`;
+      document.getElementById('btn-teacher-approvals').classList.toggle('hidden', !isAdmin);
+      renderAll();
+    }
+
+    function lockTeacherPortal() {
+      currentTeacherSession = null;
+      document.getElementById('t-login-pin').value = '';
+      closeTeacherAuthBox();
+      showOnlyView('portal-gateway-view');
+      showToast('Teacher workspace locked.', 'slate');
+    }
+
+    function openTeacherApprovalsModal() {
+      renderTeacherApprovalsBody();
+      document.getElementById('teacher-approvals-modal').classList.remove('hidden');
+    }
+
+    function renderTeacherApprovalsBody() {
+      const list = appState.teachers || [];
+      const body = document.getElementById('teacher-approvals-body');
+      if (list.length === 0) {
+        body.innerHTML = `<p class="text-slate-500 py-6 text-center">No co-teacher sign-up requests yet. Co-teachers can request access from the Portal Gateway.</p>`;
+        return;
+      }
+      body.innerHTML = list.map(t => `
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-slate-900">${escapeHtml(t.name)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(t.email)} • ${escapeHtml(t.role)}</div>
+            <div class="mt-1">
+              ${t.status === 'approved'
+                ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Approved • Unique PIN: <span class="font-mono">${escapeHtml(t.pin)}</span></span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Pending Approval</span>`}
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            ${t.status !== 'approved'
+              ? `<button onclick="approveTeacher('${t.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold">Approve &amp; Generate PIN</button>`
+              : `<button onclick="approveTeacher('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 font-semibold text-slate-700">New PIN</button>`}
+            <button onclick="removeTeacherAccount('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 font-semibold text-rose-700">Revoke</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function approveTeacher(teacherId) {
+      const t = (appState.teachers || []).find(x => x.id === teacherId);
+      if (!t) return;
+      t.status = 'approved';
+      t.pin = String(Math.floor(100000 + Math.random() * 900000));
+      saveState();
+      renderTeacherApprovalsBody();
+      updatePendingTeachersBadge();
+      showToast(`Approved ${t.name}! Unique PIN: ${t.pin}`, 'emerald');
+    }
+
+    function removeTeacherAccount(teacherId) {
+      appState.teachers = (appState.teachers || []).filter(x => x.id !== teacherId);
+      saveState();
+      renderTeacherApprovalsBody();
+      updatePendingTeachersBadge();
+      showToast('Teacher access removed.', 'slate');
+    }
+
+    function updatePendingTeachersBadge() {
+      const count = (appState.teachers || []).filter(t => t.status === 'pending').length;
+      const badge = document.getElementById('pending-teachers-badge');
+      if (!badge) return;
+      badge.textContent = count;
+      badge.classList.toggle('hidden', count === 0);
+    }
+
+    // =========================================================
+    // STUDENT PORTAL (SELF-SIGN-UP + FULL CLASS RECORD SCORES)
+    // =========================================================
+
+    function enterStudentPortal(mode = 'login') {
+      showOnlyView('student-portal-view');
+      switchStudentAuthMode(mode);
+      document.getElementById('student-auth-card').classList.remove('hidden');
+      document.getElementById('student-dashboard-content').classList.add('hidden');
+      document.getElementById('student-logout-btn').classList.add('hidden');
+    }
+
+    function switchStudentAuthMode(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('student-login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('student-signup-form').classList.toggle('hidden', isLogin);
+      document.getElementById('stu-tab-login').className = isLogin
+        ? 'flex-1 py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition'
+        : 'flex-1 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-900 transition';
+      document.getElementById('stu-tab-signup').className = !isLogin
+        ? 'flex-1 py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition'
+        : 'flex-1 py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-900 transition';
+    }
+
+    function findLearnerByLRN(lrn) {
+      const clean = String(lrn || '').trim();
+      for (const sec of appState.sections || []) {
+        const learner = (sec.learners || []).find(l => String(l.lrn || '').trim() === clean);
+        if (learner) return { section: sec, learner };
+      }
+      return null;
+    }
+
+    function handleStudentPortalSignup(e) {
+      e.preventDefault();
+      const lrn = document.getElementById('stu-reg-lrn').value.trim();
+      const lastName = document.getElementById('stu-reg-lastname').value.trim().toUpperCase();
+      const pin1 = document.getElementById('stu-reg-pin').value.trim();
+      const pin2 = document.getElementById('stu-reg-pin2').value.trim();
+
+      if (pin1 !== pin2) {
+        showToast('PINs do not match. Please re-enter.', 'rose');
+        return;
+      }
+
+      const found = findLearnerByLRN(lrn);
+      if (!found) {
+        showToast('LRN not found in the official LRNHS masterlist. Verify with your adviser.', 'rose');
+        return;
+      }
+
+      const { section, learner } = found;
+      if (learner.portalRegistered && learner.portalPin) {
+        showToast('This LRN already has a registered account. Please Sign In instead.', 'amber');
+        switchStudentAuthMode('login');
+        return;
+      }
+
+      const enrolledLast = learner.name.split(',')[0].trim().toUpperCase();
+      if (!enrolledLast.includes(lastName) && !learner.name.toUpperCase().startsWith(lastName)) {
+        showToast('Last name does not match the LRN on file.', 'rose');
+        return;
+      }
+
+      learner.portalPin = pin1;
+      learner.portalRegistered = true;
+      saveState();
+
+      currentStudentSession = { sectionId: section.id, learnerId: learner.id };
+      renderStudentDashboard();
+      showToast('Account created! Welcome to LRNHS Grade Portal.', 'emerald');
+    }
+
+    function handleStudentPortalLogin(e) {
+      e.preventDefault();
+      const lrn = document.getElementById('stu-login-lrn').value.trim();
+      const pin = document.getElementById('stu-login-pin').value.trim();
+
+      const found = findLearnerByLRN(lrn);
+      if (!found) {
+        showToast('LRN not found in the masterlist.', 'rose');
+        return;
+      }
+
+      const { section, learner } = found;
+      if (!learner.portalPin) {
+        showToast('No PIN set yet. Please click "Student Sign Up" to register your PIN.', 'amber');
+        switchStudentAuthMode('signup');
+        return;
+      }
+
+      if (learner.portalPin !== pin) {
+        showToast('Incorrect PIN. Ask your adviser to reset your PIN if forgotten.', 'rose');
+        return;
+      }
+
+      currentStudentSession = { sectionId: section.id, learnerId: learner.id };
+      renderStudentDashboard();
+    }
+
+    function logoutStudentPortal() {
+      currentStudentSession = null;
+      document.getElementById('stu-login-pin').value = '';
+      enterStudentPortal('login');
+    }
+
+    function switchStudentTerm(termKey) {
+      studentSelectedTerm = termKey;
+      renderStudentDashboard();
+    }
+
+    function renderStudentDashboard() {
+      if (!currentStudentSession) return;
+      const sec = appState.sections.find(s => s.id === currentStudentSession.sectionId);
+      const learner = sec?.learners.find(l => l.id === currentStudentSession.learnerId);
+      if (!sec || !learner) return;
+
+      document.getElementById('student-auth-card').classList.add('hidden');
+      document.getElementById('student-dashboard-content').classList.remove('hidden');
+      document.getElementById('student-logout-btn').classList.remove('hidden');
+
+      const term = studentSelectedTerm;
+      const subNames = Object.keys(sec.subjects || {});
+      const avg = computeLearnerTermAverage(sec, term, learner.id);
+      const attVals = Object.values(learner.attendance || {});
+      const pCount = attVals.filter(v => v === 'P').length;
+      const aCount = attVals.filter(v => v === 'A').length;
+      const lCount = attVals.filter(v => v === 'L').length;
+      const remark = learner.coreValues?.[term]?.remark || 'Keep up your diligence and active class participation.';
+
+      const detailedRows = subNames.map(sub => {
+        const subObj = sec.subjects[sub];
+        const tData = subObj.terms[term];
+        const sc = tData.scores[learner.id] || { ww: [], pt: [], qa: '' };
+        const res = computeSubjectGrade(subObj, term, learner.id);
+        return `
+          <tr class="border-b border-slate-100 hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(sub)}</td>
+            <td class="py-2.5 px-3 text-center font-mono text-[11px] text-slate-600">${(sc.ww || []).map(v => v === '' ? '–' : v).join(', ')}</td>
+            <td class="py-2.5 px-3 text-center font-bold bg-blue-50/50 text-blue-900">${res ? `${res.wwTot} (${res.wwWS.toFixed(1)}%)` : '—'}</td>
+            <td class="py-2.5 px-3 text-center font-mono text-[11px] text-slate-600">${(sc.pt || []).map(v => v === '' ? '–' : v).join(', ')}</td>
+            <td class="py-2.5 px-3 text-center font-bold bg-emerald-50/50 text-emerald-900">${res ? `${res.ptTot} (${res.ptWS.toFixed(1)}%)` : '—'}</td>
+            <td class="py-2.5 px-3 text-center font-bold bg-purple-50/50 text-purple-900">${res ? `${res.qaVal}/${tData.hps.qa} (${res.qaWS.toFixed(1)}%)` : '—'}</td>
+            <td class="py-2.5 px-3 text-center font-semibold">${res ? res.initialGrade.toFixed(2) : '—'}</td>
+            <td class="py-2.5 px-3 text-center font-extrabold text-sm ${res ? (res.passed ? 'text-[#0f294a]' : 'text-rose-600') : 'text-slate-400'}">${res ? res.transmuted : '—'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('student-dashboard-content').innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">Verified Learner Account</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">${escapeHtml(learner.name)}</h2>
+            <p class="text-xs text-slate-500">LRN: <span class="font-mono font-bold text-slate-700">${escapeHtml(learner.lrn)}</span> • Grade ${sec.grade} – ${escapeHtml(sec.name)} • Adviser: ${escapeHtml(sec.teacher)}</p>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
+            ${['T1', 'T2', 'T3'].map(t => `
+              <button onclick="switchStudentTerm('${t}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${term === t ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'}">
+                ${t === 'T1' ? 'Term 1' : t === 'T2' ? 'Term 2' : 'Term 3'}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-[11px] font-semibold text-slate-400">${term} General Average</div>
+            <div class="text-2xl font-extrabold text-[#0f294a] mt-1">${avg !== null ? avg.toFixed(2) : '—'}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${avg !== null ? (avg >= 75 ? 'Passing Standing' : 'Needs Academic Support') : 'No grades encoded yet'}</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-[11px] font-semibold text-slate-400">SF2 Attendance Summary</div>
+            <div class="text-sm font-extrabold text-slate-900 mt-2">${pCount} Present • ${aCount} Absent • ${lCount} Late</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Recorded school days</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-[11px] font-semibold text-slate-400">Adviser Narrative Remark (${term})</div>
+            <p class="text-xs italic text-slate-700 mt-1.5 leading-relaxed">"${escapeHtml(remark)}"</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+          <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Detailed Class Record Scores &amp; Grades (${term})</h3>
+              <p class="text-[11px] text-slate-500">Breakdown of Written Works (W1–W5), Performance Tasks (P1–P4), Quarterly Assessment, and DepEd Transmuted Grade.</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-[#0f294a] text-white text-[10px] uppercase tracking-wider">
+                  <th class="py-2.5 px-3">Learning Area</th>
+                  <th class="py-2.5 px-3 text-center">WW Scores (W1–W5)</th>
+                  <th class="py-2.5 px-3 text-center">WW Tot / WS</th>
+                  <th class="py-2.5 px-3 text-center">PT Scores (P1–P4)</th>
+                  <th class="py-2.5 px-3 text-center">PT Tot / WS</th>
+                  <th class="py-2.5 px-3 text-center">QA / WS</th>
+                  <th class="py-2.5 px-3 text-center">Initial</th>
+                  <th class="py-2.5 px-3 text-center">Term Grade</th>
+                </tr>
+              </thead>
+              <tbody>${detailedRows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // GOOGLE DRIVE SYNC & PUBLIC STUDENT PORTAL LINK
+    // =========================================================
+
+    function openGoogleSyncModal() {
+      document.getElementById('gdrive-client-id').value = appState.googleClientId || '';
+      document.getElementById('google-sync-modal').classList.remove('hidden');
+    }
+
+    function connectGoogleDriveAccount() {
+      const clientId = document.getElementById('gdrive-client-id').value.trim();
+      if (!clientId) {
+        showToast('Please paste your Google OAuth Client ID first.', 'amber');
+        return;
+      }
+      appState.googleClientId = clientId;
+      saveState();
+
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        showToast('Google Identity library is still loading. Try again in 2 seconds.', 'amber');
+        return;
+      }
+
+      const tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: 'https://www.googleapis.com/auth/drive.file',
+        callback: async resp => {
+          if (resp.error) {
+            showToast('Google Sign-In failed: ' + resp.error, 'rose');
+            return;
+          }
+          googleAccessToken = resp.access_token;
+          document.getElementById('gdrive-status-box').textContent = 'Connected to Google Drive! Click "Save Now to Drive" to sync your database.';
+          showToast('Connected to Google Drive!', 'emerald');
+        }
+      });
+      tokenClient.requestAccessToken({ prompt: 'consent' });
+    }
+
+    async function saveDatabaseToGoogleDrive() {
+      if (!googleAccessToken) {
+        showToast('Please click "Sign In with Google" first.', 'amber');
+        return;
+      }
+      try {
+        const metadata = { name: 'LRNHS_Advisory_Database.json', mimeType: 'application/json' };
+        const fileContent = JSON.stringify(appState);
+        const boundary = 'lrnhs_boundary_2026';
+        const body =
+          `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+          `--${boundary}\r\nContent-Type: application/json\r\n\r\n${fileContent}\r\n--${boundary}--`;
+
+        const url = appState.googleDriveFileId
+          ? `https://www.googleapis.com/upload/drive/v3/files/${appState.googleDriveFileId}?uploadType=multipart`
+          : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+        const method = appState.googleDriveFileId ? 'PATCH' : 'POST';
+
+        const res = await fetch(url, {
+          method,
+          headers: {
+            Authorization: `Bearer ${googleAccessToken}`,
+            'Content-Type': `multipart/related; boundary=${boundary}`
+          },
+          body
+        });
+        const data = await res.json();
+        if (data.id) {
+          appState.googleDriveFileId = data.id;
+          saveState();
+          document.getElementById('gdrive-status-box').textContent = `Synced to Google Drive! File ID: ${data.id}`;
+          showToast('Database saved to Google Drive!', 'emerald');
+        }
+      } catch (err) {
+        showToast('Error uploading to Google Drive.', 'rose');
+      }
+    }
+
+    async function copyPublicStudentPortalLink() {
+      if (!appState.googleDriveFileId) {
+        showToast('Save to Google Drive first to generate a File ID.', 'amber');
+        return;
+      }
+      if (googleAccessToken) {
+        try {
+          await fetch(`https://www.googleapis.com/drive/v3/files/${appState.googleDriveFileId}/permissions`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${googleAccessToken}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ role: 'reader', type: 'anyone' })
+          });
+        } catch (e) {}
+      }
+      const baseUrl = window.location.href.split('?')[0];
+      const shareUrl = `${baseUrl}?portal=student&db=${encodeURIComponent(appState.googleDriveFileId)}`;
+      const temp = document.createElement('input');
+      temp.value = shareUrl;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Public Student Portal Link copied to clipboard!', 'emerald');
+    }
+
+    async function loadPublicGoogleDriveDatabase(fileId) {
+      try {
+        document.getElementById('gateway-db-pill').textContent = 'Syncing Live Grades...';
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`);
+        if (res.ok) {
+          const remote = await res.json();
+          if (remote && Array.isArray(remote.sections)) {
+            appState = { ...appState, ...remote };
+            saveState();
+            applySchoolLogo();
+            document.getElementById('gateway-db-pill').textContent = 'Live Cloud Database Connected';
+          }
+        }
+      } catch (e) {
+        document.getElementById('gateway-db-pill').textContent = 'Offline / Local Mode';
+      }
+    }
+
+    // =========================================================
+    // DEPED COMPUTATIONS & WORKSPACE RENDERING
+    // =========================================================
+
+    function computeSubjectGrade(subjectObj, termKey, learnerId) {
+      if (!subjectObj || !subjectObj.terms || !subjectObj.terms[termKey]) return null;
+      const term = subjectObj.terms[termKey];
+      const hps = term.hps;
+      const sc = term.scores[learnerId];
+      if (!sc) return null;
+
+      const wwHpsTot = (hps.ww || []).reduce((a, b) => a + (Number(b) || 0), 0);
+      const ptHpsTot = (hps.pt || []).reduce((a, b) => a + (Number(b) || 0), 0);
+      const qaHps = Number(hps.qa) || 0;
+
+      const wwScores = sc.ww || [];
+      const ptScores = sc.pt || [];
+      const hasAnyWW = wwScores.some(v => v !== '' && v !== null && v !== undefined);
+      const hasAnyPT = ptScores.some(v => v !== '' && v !== null && v !== undefined);
+      const hasQA = sc.qa !== '' && sc.qa !== null && sc.qa !== undefined;
+
+      if (!hasAnyWW && !hasAnyPT && !hasQA) return null;
+
+      const wwTot = wwScores.reduce((a, b) => a + (Number(b) || 0), 0);
+      const ptTot = ptScores.reduce((a, b) => a + (Number(b) || 0), 0);
+      const qaVal = Number(sc.qa) || 0;
+
+      const wwPS = wwHpsTot > 0 ? (wwTot / wwHpsTot) * 100 : 0;
+      const ptPS = ptHpsTot > 0 ? (ptTot / ptHpsTot) * 100 : 0;
+      const qaPS = qaHps > 0 ? (qaVal / qaHps) * 100 : 0;
+
+      const w = subjectObj.weights || { ww: 30, pt: 50, qa: 20 };
+      const wwWS = (wwPS * (Number(w.ww) || 0)) / 100;
+      const ptWS = (ptPS * (Number(w.pt) || 0)) / 100;
+      const qaWS = (qaPS * (Number(w.qa) || 0)) / 100;
+
+      const initialGrade = wwWS + ptWS + qaWS;
+      const transmuted = transmuteGrade(initialGrade);
+
+      return { wwTot, wwPS, wwWS, ptTot, ptPS, ptWS, qaVal, qaPS, qaWS, initialGrade, transmuted, passed: transmuted >= 75 };
+    }
+
+    function computeLearnerTermAverage(section, termKey, learnerId) {
+      const subjectNames = Object.keys(section.subjects || {});
+      const grades = [];
+      subjectNames.forEach(sub => {
+        const res = computeSubjectGrade(section.subjects[sub], termKey, learnerId);
+        if (res && res.transmuted !== null) grades.push(res.transmuted);
+      });
+      if (grades.length === 0) return null;
+      return Math.round((grades.reduce((a, b) => a + b, 0) / grades.length) * 100) / 100;
+    }
+
+    function switchSection(sectionId) {
+      appState.activeSectionId = sectionId;
+      const sec = getActiveSection();
+      const subKeys = Object.keys(sec.subjects || {});
+      if (!subKeys.includes(appState.activeSubject)) appState.activeSubject = subKeys[0] || 'Filipino';
+      saveState();
+      renderAll();
+    }
+
+    function switchTerm(termKey) {
+      appState.activeTerm = termKey;
+      saveState();
+      renderAll();
+    }
+
+    function switchTab(tabKey) {
+      appState.activeTab = tabKey;
+      saveState();
+      renderAll();
+    }
+
+    function switchSubject(subjectName) {
+      appState.activeSubject = subjectName;
+      saveState();
+      renderClassRecordTab();
+    }
+
+    function renderAll() {
+      const sec = getActiveSection();
+      updatePendingTeachersBadge();
+
+      const selector = document.getElementById('section-selector');
+      selector.innerHTML = appState.sections
+        .map(s => `<option value="${s.id}" ${s.id === sec.id ? 'selected' : ''}>Grade ${s.grade} - ${escapeHtml(s.name)}</option>`)
+        .join('');
+
+      document.querySelectorAll('.term-btn').forEach(btn => {
+        const isActive = btn.dataset.term === appState.activeTerm;
+        btn.className = isActive
+          ? 'term-btn px-2.5 py-1 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm border border-slate-200/80'
+          : 'term-btn px-2.5 py-1 rounded-lg text-xs font-medium transition text-slate-500 hover:text-slate-800';
+      });
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === appState.activeTab;
+        btn.className = isActive
+          ? 'nav-tab-btn py-2.5 text-xs font-bold whitespace-nowrap border-b-2 border-[#0f294a] text-[#0f294a] transition'
+          : 'nav-tab-btn py-2.5 text-xs font-medium whitespace-nowrap border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
+      });
+
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${appState.activeTab}`);
+      });
+
+      renderKPIStrip();
+      if (appState.activeTab === 'learners') renderLearnersTab();
+      if (appState.activeTab === 'class-record') renderClassRecordTab();
+      if (appState.activeTab === 'attendance') renderAttendanceTab();
+      if (appState.activeTab === 'core-values') renderCoreValuesTab();
+    }
+
+    function renderKPIStrip() {
+      const sec = getActiveSection();
+      const { males, females, all } = getSortedLearners(sec);
+      const term = appState.activeTerm;
+
+      let sumAvg = 0, gradedCount = 0, passingCount = 0;
+      all.forEach(l => {
+        const avg = computeLearnerTermAverage(sec, term, l.id);
+        if (avg !== null) {
+          sumAvg += avg;
+          gradedCount++;
+          if (avg >= 75) passingCount++;
+        }
+      });
+      const classAvg = gradedCount > 0 ? (sumAvg / gradedCount).toFixed(1) : '—';
+      const todayISO = new Date().toISOString().slice(0, 10);
+      const presentToday = all.filter(l => ['P', 'L'].includes((l.attendance || {})[todayISO])).length;
+
+      document.getElementById('kpi-strip').innerHTML = `
+        <div class="bg-white rounded-2xl px-4 py-3.5 border border-slate-200/80 shadow-sm">
+          <div class="text-[11px] font-semibold text-slate-400">Enrolled</div>
+          <div class="text-xl font-extrabold mt-0.5 text-slate-900">${all.length}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${males.length} Male • ${females.length} Female</div>
+        </div>
+        <div class="bg-white rounded-2xl px-4 py-3.5 border border-slate-200/80 shadow-sm">
+          <div class="text-[11px] font-semibold text-slate-400">Class Avg (${term})</div>
+          <div class="text-xl font-extrabold mt-0.5 text-[#0f294a]">${classAvg}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${passingCount}/${gradedCount} Passing</div>
+        </div>
+        <div class="bg-white rounded-2xl px-4 py-3.5 border border-slate-200/80 shadow-sm">
+          <div class="text-[11px] font-semibold text-slate-400">Present Today</div>
+          <div class="text-xl font-extrabold mt-0.5 text-emerald-700">${presentToday}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${todayISO}</div>
+        </div>
+        <div class="bg-white rounded-2xl px-4 py-3.5 border border-slate-200/80 shadow-sm">
+          <div class="text-[11px] font-semibold text-slate-400">Learning Areas</div>
+          <div class="text-xl font-extrabold mt-0.5 text-slate-900">${Object.keys(sec.subjects || {}).length}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">DepEd JHS Subjects</div>
+        </div>
+        <div class="bg-white rounded-2xl px-4 py-3.5 border border-slate-200/80 shadow-sm">
+          <div class="text-[11px] font-semibold text-slate-400">Class Adviser</div>
+          <div class="text-xs font-bold truncate mt-1.5 text-slate-800">${escapeHtml(sec.teacher)}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Grade ${sec.grade} - ${escapeHtml(sec.name)}</div>
+        </div>
+        <div class="bg-white rounded-2xl px-4 py-3.5 border border-slate-200/80 shadow-sm">
+          <div class="text-[11px] font-semibold text-slate-400">School Head</div>
+          <div class="text-xs font-bold truncate mt-1.5 text-slate-800">${escapeHtml(sec.schoolHead)}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Principal / Head</div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // TAB 1: LEARNERS (SF1) + UNIQUE LRN & PIN RESET
+    // =========================================================
+
+    function renderLearnersTab() {
+      const sec = getActiveSection();
+      const query = (document.getElementById('learner-search')?.value || '').trim().toLowerCase();
+      const { males, females } = getSortedLearners(sec);
+
+      const filterFn = l =>
+        !query ||
+        l.name.toLowerCase().includes(query) ||
+        l.lrn.toLowerCase().includes(query) ||
+        (l.guardian || '').toLowerCase().includes(query);
+
+      const filteredMales = males.filter(filterFn);
+      const filteredFemales = females.filter(filterFn);
+      const tbody = document.getElementById('learners-tbody');
+
+      if (filteredMales.length === 0 && filteredFemales.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400">No learners found matching your filter.</td></tr>`;
+        return;
+      }
+
+      const renderGroup = (title, list) => {
+        if (list.length === 0) return '';
+        let html = `<tr><td colspan="8" class="bg-slate-800 text-white font-bold px-4 py-1.5 text-[11px] uppercase tracking-wider">${title} (${list.length})</td></tr>`;
+        list.forEach((l, idx) => {
+          const avg = computeLearnerTermAverage(sec, appState.activeTerm, l.id);
+          const avgBadge = avg === null
+            ? `<span class="text-slate-400 font-medium">—</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full font-extrabold text-[11px] ${avg >= 75 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${avg.toFixed(1)}</span>`;
+
+          html += `
+            <tr class="hover:bg-slate-50/90 transition">
+              <td class="py-3 px-4 font-semibold text-slate-500">${idx + 1}</td>
+              <td class="py-3 px-4 font-mono font-semibold text-slate-700">${escapeHtml(l.lrn)}</td>
+              <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(l.name)}</td>
+              <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${l.sex === 'Male' ? 'bg-blue-50 text-blue-800' : 'bg-rose-50 text-rose-700'}">${l.sex}</span></td>
+              <td class="py-3 px-4 text-slate-600">${l.age}</td>
+              <td class="py-3 px-4">
+                <div class="font-semibold text-slate-800">${escapeHtml(l.guardian || '—')}</div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(l.contact || '')} ${l.address ? '• ' + escapeHtml(l.address) : ''}</div>
+              </td>
+              <td class="py-3 px-4 text-center">${avgBadge}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+                <button onclick="openProfile360Modal('${l.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold transition">360°</button>
+                <button onclick="openSingleSF9Preview('${l.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-semibold transition">SF9 Card</button>
+                <button onclick="resetStudentPortalPIN('${l.id}')" title="Reset forgotten Student Portal PIN" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold transition">${l.portalRegistered || l.portalPin ? 'Reset PIN' : 'No PIN'}</button>
+                <button onclick="openLearnerModal('${l.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-medium transition">Edit</button>
+                <button onclick="deleteLearner('${l.id}')" class="px-2 py-1 rounded-lg hover:bg-rose-50 text-rose-600 font-semibold transition" title="Remove Learner">✕</button>
+              </td>
+            </tr>
+          `;
+        });
+        return html;
+      };
+
+      tbody.innerHTML = renderGroup('Male', filteredMales) + renderGroup('Female', filteredFemales);
+    }
+
+    function isDuplicateLRN(lrnValue, excludeLearnerId = null) {
+      const normalized = String(lrnValue || '').trim();
+      if (!normalized) return false;
+      for (const sec of appState.sections || []) {
+        for (const l of sec.learners || []) {
+          if (l.id !== excludeLearnerId && String(l.lrn || '').trim() === normalized) {
+            return { sectionName: `Grade ${sec.grade} - ${sec.name}`, learnerName: l.name };
+          }
+        }
+      }
+      return false;
+    }
+
+    function clearLearnerModalPIN() {
+      const pinInput = document.getElementById('lf-pin');
+      if (pinInput) pinInput.value = '';
+      showToast('PIN cleared in form—click Save Learner to complete reset.', 'amber');
+    }
+
+    function resetStudentPortalPIN(learnerId) {
+      const sec = getActiveSection();
+      const l = sec.learners.find(x => x.id === learnerId);
+      if (!l) return;
+      if (!l.portalPin && !l.portalRegistered) {
+        showToast(`${l.name} has not created a Student Portal PIN yet.`, 'slate');
+        return;
+      }
+      showConfirmToast(`Reset Student Portal PIN for ${l.name} (${l.lrn})?`, () => {
+        delete l.portalPin;
+        l.portalRegistered = false;
+        saveState();
+        renderLearnersTab();
+        showToast(`PIN reset! ${l.name} can now use "Student Sign Up" to set a new PIN.`, 'emerald');
+      });
+    }
+
+    function openLearnerModal(learnerId = null) {
+      const sec = getActiveSection();
+      document.getElementById('learner-form').reset();
+      document.getElementById('lf-id').value = '';
+
+      if (learnerId) {
+        const l = sec.learners.find(x => x.id === learnerId);
+        if (!l) return;
+        document.getElementById('learner-modal-title').textContent = 'Edit Learner Profile';
+        document.getElementById('lf-id').value = l.id;
+        document.getElementById('lf-lrn').value = l.lrn;
+        document.getElementById('lf-name').value = l.name;
+        document.getElementById('lf-sex').value = l.sex;
+        document.getElementById('lf-age').value = l.age;
+        document.getElementById('lf-guardian').value = l.guardian || '';
+        document.getElementById('lf-contact').value = l.contact || '';
+        document.getElementById('lf-address').value = l.address || '';
+        document.getElementById('lf-pin').value = l.portalPin || '';
+      } else {
+        document.getElementById('learner-modal-title').textContent = 'Add New Learner';
+      }
+      document.getElementById('learner-modal').classList.remove('hidden');
+    }
+
+    function saveLearnerForm(e) {
+      e.preventDefault();
+      const sec = getActiveSection();
+      const id = document.getElementById('lf-id').value;
+      const lrnVal = document.getElementById('lf-lrn').value.trim();
+
+      if (!/^\d{12}$/.test(lrnVal)) {
+        showToast('LRN must be a valid 12-digit number.', 'amber');
+        return;
+      }
+
+      const dup = isDuplicateLRN(lrnVal, id || null);
+      if (dup) {
+        showToast(`Duplicate LRN blocked! ${lrnVal} belongs to ${dup.learnerName} (${dup.sectionName}).`, 'rose');
+        return;
+      }
+
+      const customPin = (document.getElementById('lf-pin').value || '').trim();
+      const payload = {
+        lrn: lrnVal,
+        name: document.getElementById('lf-name').value.trim().toUpperCase(),
+        sex: document.getElementById('lf-sex').value,
+        age: Number(document.getElementById('lf-age').value) || 13,
+        guardian: document.getElementById('lf-guardian').value.trim(),
+        contact: document.getElementById('lf-contact').value.trim(),
+        address: document.getElementById('lf-address').value.trim(),
+        portalPin: customPin,
+        portalRegistered: Boolean(customPin)
+      };
+
+      if (id) {
+        const idx = sec.learners.findIndex(x => x.id === id);
+        if (idx !== -1) sec.learners[idx] = { ...sec.learners[idx], ...payload };
+        showToast('Learner profile updated.', 'emerald');
+      } else {
+        sec.learners.push({
+          id: 'lrn-' + Date.now(),
+          ...payload,
+          attendance: {},
+          coreValues: createBlankCoreValues()
+        });
+        showToast('New learner added to masterlist.', 'emerald');
+      }
+
+      saveState();
+      closeModal('learner-modal');
+      renderAll();
+    }
+
+    function deleteLearner(learnerId) {
+      const sec = getActiveSection();
+      const l = sec.learners.find(x => x.id === learnerId);
+      if (!l) return;
+      showConfirmToast(`Remove ${l.name} from Grade ${sec.grade} - ${sec.name}?`, () => {
+        sec.learners = sec.learners.filter(x => x.id !== learnerId);
+        Object.values(sec.subjects).forEach(sub => {
+          ['T1', 'T2', 'T3'].forEach(t => {
+            if (sub.terms[t] && sub.terms[t].scores) delete sub.terms[t].scores[learnerId];
+          });
+        });
+        saveState();
+        renderAll();
+        showToast('Learner removed.', 'slate');
+      });
+    }
+
+    function handleImportLearnersFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const wb = XLSX.read(e.target.result, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+          const sec = getActiveSection();
+          let added = 0, skippedDup = 0;
+
+          rows.forEach((row, i) => {
+            const rawName = String(row.Name || row.NAME || row["Learner's Name"] || '').trim();
+            if (!rawName) return;
+            const rawSex = String(row.Sex || row.SEX || 'Male').trim();
+            let lrnVal = String(row.LRN || row.lrn || '').trim();
+            if (!lrnVal) {
+              let seq = 103632180000 + sec.learners.length + i + 1;
+              while (isDuplicateLRN(String(seq))) seq++;
+              lrnVal = String(seq);
+            }
+            if (isDuplicateLRN(lrnVal)) {
+              skippedDup++;
+              return;
+            }
+            sec.learners.push({
+              id: `lrn-imp-${Date.now()}-${i}`,
+              lrn: lrnVal,
+              name: rawName.toUpperCase(),
+              sex: rawSex.toLowerCase().startsWith('f') ? 'Female' : 'Male',
+              age: Number(row.Age || row.AGE || 13) || 13,
+              guardian: String(row.Guardian || row.GUARDIAN || '').trim(),
+              contact: String(row.Contact || row.CONTACT || '').trim(),
+              address: String(row.Address || row.ADDRESS || '').trim(),
+              portalPin: '',
+              portalRegistered: false,
+              attendance: {},
+              coreValues: createBlankCoreValues()
+            });
+            added++;
+          });
+
+          saveState();
+          closeModal('import-modal');
+          renderAll();
+          showToast(
+            skippedDup > 0 ? `Imported ${added}; skipped ${skippedDup} duplicate LRN(s).` : `Imported ${added} learner(s)!`,
+            skippedDup > 0 ? 'amber' : 'emerald'
+          );
+        } catch (err) {
+          showToast('Could not read Excel/CSV file.', 'rose');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      event.target.value = '';
+    }
+
+    function openProfile360Modal(learnerId) {
+      const sec = getActiveSection();
+      const l = sec.learners.find(x => x.id === learnerId);
+      if (!l) return;
+
+      document.getElementById('p360-title').textContent = l.name;
+      document.getElementById('p360-subtitle').textContent = `LRN: ${l.lrn} • ${l.sex}, ${l.age} yrs old • Grade ${sec.grade} - ${sec.name}`;
+      document.getElementById('p360-sf9-btn').onclick = () => {
+        closeModal('profile-360-modal');
+        openSingleSF9Preview(l.id);
+      };
+
+      const subNames = Object.keys(sec.subjects);
+      let gradesRows = '';
+      subNames.forEach(sub => {
+        const g1 = computeSubjectGrade(sec.subjects[sub], 'T1', l.id);
+        const g2 = computeSubjectGrade(sec.subjects[sub], 'T2', l.id);
+        const g3 = computeSubjectGrade(sec.subjects[sub], 'T3', l.id);
+        const valid = [g1?.transmuted, g2?.transmuted, g3?.transmuted].filter(v => v !== null && v !== undefined);
+        const finalRating = valid.length > 0 ? Math.round(valid.reduce((a, b) => a + b, 0) / valid.length) : null;
+        gradesRows += `
+          <tr class="border-b border-slate-100">
+            <td class="py-2 px-3 font-semibold text-slate-800">${escapeHtml(sub)}</td>
+            <td class="py-2 px-3 text-center">${g1 ? g1.transmuted : '—'}</td>
+            <td class="py-2 px-3 text-center">${g2 ? g2.transmuted : '—'}</td>
+            <td class="py-2 px-3 text-center">${g3 ? g3.transmuted : '—'}</td>
+            <td class="py-2 px-3 text-center font-extrabold ${finalRating !== null ? (finalRating >= 75 ? 'text-emerald-700' : 'text-rose-700') : ''}">${finalRating ?? '—'}</td>
+          </tr>
+        `;
+      });
+
+      const attEntries = Object.values(l.attendance || {});
+      document.getElementById('p360-body').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Guardian &amp; Contact</div>
+            <div class="font-bold text-slate-900 mt-1">${escapeHtml(l.guardian || 'Not specified')}</div>
+            <div class="text-slate-500 mt-0.5">${escapeHtml(l.contact || 'No contact')}</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Student Portal Account</div>
+            <div class="font-bold text-slate-800 mt-1">${l.portalRegistered ? 'Registered (PIN Active)' : 'Not yet registered'}</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Recorded Attendance</div>
+            <div class="font-bold text-slate-900 mt-1">${attEntries.filter(v => v === 'P').length} Present • ${attEntries.filter(v => v === 'A').length} Absent • ${attEntries.filter(v => v === 'L').length} Late</div>
+          </div>
+        </div>
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-[11px] font-bold text-slate-600 border-b border-slate-200">
+                <th class="py-2 px-3">Learning Area</th>
+                <th class="py-2 px-3 text-center">Term 1</th>
+                <th class="py-2 px-3 text-center">Term 2</th>
+                <th class="py-2 px-3 text-center">Term 3</th>
+                <th class="py-2 px-3 text-center">Final Rating</th>
+              </tr>
+            </thead>
+            <tbody>${gradesRows}</tbody>
+          </table>
+        </div>
+      `;
+      document.getElementById('profile-360-modal').classList.remove('hidden');
+    }
+
+    // =========================================================
+    // TAB 2: DEPED CLASS RECORD (DO 8, s. 2015)
+    // =========================================================
+
+    function renderClassRecordTab() {
+      const sec = getActiveSection();
+      const subNames = Object.keys(sec.subjects);
+      if (!subNames.includes(appState.activeSubject)) appState.activeSubject = subNames[0];
+
+      document.getElementById('subject-selector').innerHTML = subNames
+        .map(name => `<option value="${escapeHtml(name)}" ${name === appState.activeSubject ? 'selected' : ''}>${escapeHtml(name)}</option>`)
+        .join('');
+
+      const subObj = sec.subjects[appState.activeSubject];
+      const termKey = appState.activeTerm;
+      const termData = subObj.terms[termKey];
+
+      document.getElementById('weight-ww').value = subObj.weights.ww;
+      document.getElementById('weight-pt').value = subObj.weights.pt;
+      document.getElementById('weight-qa').value = subObj.weights.qa;
+      const totalW = Number(subObj.weights.ww) + Number(subObj.weights.pt) + Number(subObj.weights.qa);
+      const badge = document.getElementById('weight-total-badge');
+      badge.textContent = `${totalW}%`;
+      badge.className = totalW === 100
+        ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+        : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
+
+      document.getElementById('cr-term-badge').textContent = `Grade ${sec.grade} - ${sec.name} • ${appState.activeSubject} • ${termKey}`;
+
+      const hps = termData.hps;
+      const wwHpsTot = hps.ww.reduce((a, b) => a + (Number(b) || 0), 0);
+      const ptHpsTot = hps.pt.reduce((a, b) => a + (Number(b) || 0), 0);
+      const { males, females } = getSortedLearners(sec);
+
+      let html = `
+        <thead>
+          <tr class="bg-[#0f294a] text-white text-[10px] uppercase tracking-wider">
+            <th rowspan="2" class="sticky-col-1 bg-[#0f294a] px-3 py-2 text-left min-w-[210px] border-r border-white/15">Learner's Name</th>
+            <th colspan="8" class="py-1.5 text-center bg-blue-900 border-r border-white/15">Written Works (${subObj.weights.ww}%)</th>
+            <th colspan="7" class="py-1.5 text-center bg-emerald-900 border-r border-white/15">Performance Tasks (${subObj.weights.pt}%)</th>
+            <th colspan="3" class="py-1.5 text-center bg-purple-900 border-r border-white/15">Quarterly Assessment (${subObj.weights.qa}%)</th>
+            <th rowspan="2" class="px-2 py-1.5 text-center">Initial</th>
+            <th rowspan="2" class="px-2 py-1.5 text-center">Term Grade</th>
+            <th rowspan="2" class="px-2.5 py-1.5 text-center">Remark</th>
+          </tr>
+          <tr class="bg-slate-100 text-[10px] font-extrabold text-slate-700 border-b border-slate-300">
+            ${[1, 2, 3, 4, 5].map(n => `<th class="p-1.5 text-center w-10">W${n}</th>`).join('')}
+            <th class="p-1.5 text-center bg-blue-50">Tot</th>
+            <th class="p-1.5 text-center bg-blue-50">PS</th>
+            <th class="p-1.5 text-center bg-blue-100 border-r border-slate-300">WS</th>
+            ${[1, 2, 3, 4].map(n => `<th class="p-1.5 text-center w-10">P${n}</th>`).join('')}
+            <th class="p-1.5 text-center bg-emerald-50">Tot</th>
+            <th class="p-1.5 text-center bg-emerald-50">PS</th>
+            <th class="p-1.5 text-center bg-emerald-100 border-r border-slate-300">WS</th>
+            <th class="p-1.5 text-center w-12">QA</th>
+            <th class="p-1.5 text-center bg-purple-50">PS</th>
+            <th class="p-1.5 text-center bg-purple-100 border-r border-slate-300">WS</th>
+          </tr>
+          <tr class="bg-amber-50 border-b-2 border-amber-300 text-[11px] font-extrabold text-amber-950">
+            <td class="sticky-col-1 bg-amber-50 px-3 py-1.5 border-r border-amber-200">HIGHEST POSSIBLE SCORE</td>
+            ${hps.ww.map((val, i) => `<td class="p-1 text-center"><input type="number" min="0" value="${val}" onchange="updateHPS('ww', ${i}, this.value)" class="w-9 text-center font-bold bg-white border border-amber-300 rounded py-0.5 outline-none" /></td>`).join('')}
+            <td class="p-1 text-center bg-amber-100">${wwHpsTot}</td>
+            <td class="p-1 text-center">100</td>
+            <td class="p-1 text-center border-r border-amber-200">${subObj.weights.ww}%</td>
+            ${hps.pt.map((val, i) => `<td class="p-1 text-center"><input type="number" min="0" value="${val}" onchange="updateHPS('pt', ${i}, this.value)" class="w-9 text-center font-bold bg-white border border-amber-300 rounded py-0.5 outline-none" /></td>`).join('')}
+            <td class="p-1 text-center bg-amber-100">${ptHpsTot}</td>
+            <td class="p-1 text-center">100</td>
+            <td class="p-1 text-center border-r border-amber-200">${subObj.weights.pt}%</td>
+            <td class="p-1 text-center"><input type="number" min="0" value="${hps.qa}" onchange="updateHPS('qa', 0, this.value)" class="w-10 text-center font-bold bg-white border border-amber-300 rounded py-0.5 outline-none" /></td>
+            <td class="p-1 text-center">100</td>
+            <td class="p-1 text-center border-r border-amber-200">${subObj.weights.qa}%</td>
+            <td class="p-1 text-center">100</td>
+            <td class="p-1 text-center">100</td>
+            <td class="p-1 text-center">PASS</td>
+          </tr>
+        </thead>
+        <tbody>
+      `;
+
+      const renderStudentRows = (label, list) => {
+        if (list.length === 0) return '';
+        let rows = `<tr><td colspan="22" class="bg-slate-800 text-white font-bold px-3 py-1.5 text-[11px] uppercase tracking-wider">${label}</td></tr>`;
+        list.forEach((l, idx) => {
+          const sc = termData.scores[l.id] || { ww: ['', '', '', '', ''], pt: ['', '', '', ''], qa: '' };
+          const res = computeSubjectGrade(subObj, termKey, l.id);
+
+          rows += `
+            <tr class="border-b border-slate-200 hover:bg-blue-50/40 transition">
+              <td class="sticky-col-1 bg-white px-2.5 py-1.5 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap">${idx + 1}. ${escapeHtml(l.name)}</td>
+              ${[0, 1, 2, 3, 4].map(i => `<td class="p-1 text-center"><input type="number" min="0" max="${hps.ww[i]}" value="${sc.ww[i] ?? ''}" onkeydown="handleScoreKeyNav(event)" onchange="updateLearnerScore('${l.id}', 'ww', ${i}, this.value)" class="score-cell w-9 text-center font-semibold bg-slate-50/70 focus:bg-amber-50 border border-slate-200/80 rounded py-0.5 outline-none" /></td>`).join('')}
+              <td class="px-1.5 py-1 text-center font-bold bg-blue-50/60">${res ? res.wwTot : 0}</td>
+              <td class="px-1.5 py-1 text-center bg-blue-50/60">${res ? res.wwPS.toFixed(1) : '—'}</td>
+              <td class="px-1.5 py-1 text-center font-extrabold bg-blue-100/60 border-r border-slate-200">${res ? res.wwWS.toFixed(1) : '—'}</td>
+              ${[0, 1, 2, 3].map(i => `<td class="p-1 text-center"><input type="number" min="0" max="${hps.pt[i]}" value="${sc.pt[i] ?? ''}" onkeydown="handleScoreKeyNav(event)" onchange="updateLearnerScore('${l.id}', 'pt', ${i}, this.value)" class="score-cell w-9 text-center font-semibold bg-slate-50/70 focus:bg-amber-50 border border-slate-200/80 rounded py-0.5 outline-none" /></td>`).join('')}
+              <td class="px-1.5 py-1 text-center font-bold bg-emerald-50/60">${res ? res.ptTot : 0}</td>
+              <td class="px-1.5 py-1 text-center bg-emerald-50/60">${res ? res.ptPS.toFixed(1) : '—'}</td>
+              <td class="px-1.5 py-1 text-center font-extrabold bg-emerald-100/60 border-r border-slate-200">${res ? res.ptWS.toFixed(1) : '—'}</td>
+              <td class="p-1 text-center"><input type="number" min="0" max="${hps.qa}" value="${sc.qa ?? ''}" onkeydown="handleScoreKeyNav(event)" onchange="updateLearnerScore('${l.id}', 'qa', 0, this.value)" class="score-cell w-10 text-center font-semibold bg-slate-50/70 focus:bg-amber-50 border border-slate-200/80 rounded py-0.5 outline-none" /></td>
+              <td class="px-1.5 py-1 text-center bg-purple-50/50">${res ? res.qaPS.toFixed(1) : '—'}</td>
+              <td class="px-1.5 py-1 text-center font-extrabold bg-purple-100/60 border-r border-slate-200">${res ? res.qaWS.toFixed(1) : '—'}</td>
+              <td class="px-2 py-1 text-center font-bold">${res ? res.initialGrade.toFixed(2) : '—'}</td>
+              <td class="px-2 py-1 text-center font-extrabold text-sm ${res ? (res.passed ? 'text-[#0f294a]' : 'text-rose-600') : 'text-slate-400'}">${res ? res.transmuted : '—'}</td>
+              <td class="px-2 py-1 text-center font-extrabold ${res ? (res.passed ? 'text-emerald-700' : 'text-rose-600') : 'text-slate-400'}">${res ? (res.passed ? 'PASSED' : 'FAILED') : '—'}</td>
+            </tr>
+          `;
+        });
+        return rows;
+      };
+
+      html += renderStudentRows('Male', males) + renderStudentRows('Female', females) + '</tbody>';
+      document.getElementById('class-record-table').innerHTML = html;
+    }
+
+    function updateSubjectWeights() {
+      const sec = getActiveSection();
+      const subObj = sec.subjects[appState.activeSubject];
+      subObj.weights.ww = Number(document.getElementById('weight-ww').value) || 0;
+      subObj.weights.pt = Number(document.getElementById('weight-pt').value) || 0;
+      subObj.weights.qa = Number(document.getElementById('weight-qa').value) || 0;
+      saveState();
+      renderClassRecordTab();
+      renderKPIStrip();
+    }
+
+    function updateHPS(component, index, val) {
+      const sec = getActiveSection();
+      const termData = sec.subjects[appState.activeSubject].terms[appState.activeTerm];
+      const num = Math.max(0, Number(val) || 0);
+      if (component === 'qa') termData.hps.qa = num;
+      else termData.hps[component][index] = num;
+      saveState();
+      renderClassRecordTab();
+      renderKPIStrip();
+    }
+
+    function updateLearnerScore(learnerId, component, index, rawVal) {
+      const sec = getActiveSection();
+      const termData = sec.subjects[appState.activeSubject].terms[appState.activeTerm];
+      if (!termData.scores[learnerId]) termData.scores[learnerId] = { ww: ['', '', '', '', ''], pt: ['', '', '', ''], qa: '' };
+      const maxHps = component === 'qa' ? termData.hps.qa : termData.hps[component][index];
+      let parsed = rawVal === '' ? '' : Number(rawVal);
+      if (parsed !== '' && parsed > maxHps) {
+        parsed = maxHps;
+        showToast(`Score capped at HPS (${maxHps}).`, 'amber');
+      }
+      if (parsed !== '' && parsed < 0) parsed = 0;
+
+      if (component === 'qa') termData.scores[learnerId].qa = parsed;
+      else termData.scores[learnerId][component][index] = parsed;
+
+      saveState();
+      renderClassRecordTab();
+      renderKPIStrip();
+    }
+
+    function handleScoreKeyNav(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const inputs = Array.from(document.querySelectorAll('.score-cell'));
+        const idx = inputs.indexOf(e.target);
+        if (idx !== -1 && idx + 10 < inputs.length) {
+          inputs[idx + 10].focus();
+          inputs[idx + 10].select();
+        } else if (idx + 1 < inputs.length) {
+          inputs[idx + 1].focus();
+          inputs[idx + 1].select();
+        }
+      }
+    }
+
+    // =========================================================
+    // TAB 3: ATTENDANCE (SF2)
+    // =========================================================
+
+    function getWeekdaysInMonth(yearMonth) {
+      const [y, m] = yearMonth.split('-').map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const days = [];
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(y, m - 1, d);
+        const dow = dt.getDay();
+        if (dow !== 0 && dow !== 6) {
+          const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          days.push({ day: d, label: dayNames[dow], iso });
+        }
+      }
+      return days;
+    }
+
+    function renderAttendanceTab() {
+      const monthInput = document.getElementById('att-month');
+      if (!monthInput.value) monthInput.value = new Date().toISOString().slice(0, 7);
+      const weekdays = getWeekdaysInMonth(monthInput.value);
+      const sec = getActiveSection();
+      const { males, females } = getSortedLearners(sec);
+
+      const badgeStyle = {
+        P: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        A: 'bg-rose-100 text-rose-800 border-rose-300',
+        L: 'bg-amber-100 text-amber-800 border-amber-300',
+        E: 'bg-blue-100 text-blue-800 border-blue-300'
+      };
+
+      let html = `
+        <thead>
+          <tr class="bg-[#0f294a] text-white text-[10px]">
+            <th class="sticky-col-1 bg-[#0f294a] px-3 py-2 text-left min-w-[200px] border-r border-white/15">Learner's Name</th>
+            ${weekdays.map(d => `<th class="p-1 text-center min-w-[30px] border-r border-white/10"><div>${d.day}</div><div class="text-[9px] text-white/75 font-normal">${d.label}</div></th>`).join('')}
+            <th class="px-2 py-1 text-center bg-emerald-900">P</th>
+            <th class="px-2 py-1 text-center bg-rose-900">A</th>
+            <th class="px-2 py-1 text-center bg-amber-800">L</th>
+          </tr>
+        </thead>
+        <tbody>
+      `;
+
+      const renderGroup = (title, list) => {
+        if (list.length === 0) return '';
+        let rows = `<tr><td colspan="${weekdays.length + 4}" class="bg-slate-800 text-white font-bold px-3 py-1 text-[11px] uppercase">${title}</td></tr>`;
+        list.forEach((l, idx) => {
+          const att = l.attendance || {};
+          let p = 0, a = 0, late = 0;
+          weekdays.forEach(d => {
+            if (att[d.iso] === 'P') p++;
+            if (att[d.iso] === 'A') a++;
+            if (att[d.iso] === 'L') late++;
+          });
+
+          rows += `
+            <tr class="border-b border-slate-200 hover:bg-slate-50">
+              <td class="sticky-col-1 bg-white px-2.5 py-1.5 font-bold text-slate-900 border-r border-slate-200 whitespace-nowrap">${idx + 1}. ${escapeHtml(l.name)}</td>
+              ${weekdays.map(d => {
+                const st = att[d.iso] || '';
+                const cls = badgeStyle[st] || 'bg-slate-50 text-slate-300 border-slate-200 hover:bg-slate-100';
+                return `<td class="p-0.5 text-center border-r border-slate-100"><button onclick="cycleAttendance('${l.id}', '${d.iso}')" class="w-6 h-6 rounded font-extrabold text-[10px] border transition ${cls}">${st || '·'}</button></td>`;
+              }).join('')}
+              <td class="px-2 py-1 text-center font-bold text-emerald-700 bg-emerald-50/50">${p}</td>
+              <td class="px-2 py-1 text-center font-bold text-rose-700 bg-rose-50/50">${a}</td>
+              <td class="px-2 py-1 text-center font-bold text-amber-700 bg-amber-50/50">${late}</td>
+            </tr>
+          `;
+        });
+        return rows;
+      };
+
+      html += renderGroup('Male', males) + renderGroup('Female', females) + '</tbody>';
+      document.getElementById('attendance-table').innerHTML = html;
+    }
+
+    function cycleAttendance(learnerId, isoDate) {
+      const sec = getActiveSection();
+      const l = sec.learners.find(x => x.id === learnerId);
+      if (!l) return;
+      if (!l.attendance) l.attendance = {};
+      const order = ['', 'P', 'A', 'L', 'E'];
+      const curr = l.attendance[isoDate] || '';
+      const next = order[(order.indexOf(curr) + 1) % order.length];
+      if (next) l.attendance[isoDate] = next;
+      else delete l.attendance[isoDate];
+      saveState();
+      renderAttendanceTab();
+      renderKPIStrip();
+    }
+
+    function markTodayAllPresent() {
+      const sec = getActiveSection();
+      const todayISO = new Date().toISOString().slice(0, 10);
+      sec.learners.forEach(l => {
+        if (!l.attendance) l.attendance = {};
+        l.attendance[todayISO] = 'P';
+      });
+      saveState();
+      renderAttendanceTab();
+      renderKPIStrip();
+      showToast(`Marked all learners Present for ${todayISO}.`, 'emerald');
+    }
+
+    // =========================================================
+    // TAB 4: CORE VALUES & REMARKS (SF9)
+    // =========================================================
+
+    function renderCoreValuesTab() {
+      const sec = getActiveSection();
+      const term = appState.activeTerm;
+      const { all } = getSortedLearners(sec);
+      const container = document.getElementById('core-values-list');
+
+      if (all.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 border border-slate-200">No learners enrolled in this section yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = all.map((l, idx) => {
+        if (!l.coreValues) l.coreValues = createBlankCoreValues();
+        const cv = l.coreValues[term];
+        const avg = computeLearnerTermAverage(sec, term, l.id);
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <span class="text-xs font-extrabold text-slate-900">${idx + 1}. ${escapeHtml(l.name)}</span>
+                <span class="ml-2 text-[11px] font-mono text-slate-400">LRN: ${escapeHtml(l.lrn)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${term} Avg: ${avg !== null ? avg.toFixed(1) : '—'}</span>
+                <button onclick="generateSingleRemark('${l.id}')" class="px-3 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-semibold transition">Auto-Write Remark</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${CORE_VALUE_ITEMS.map(item => `
+                <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50/80 border border-slate-200/70">
+                  <div>
+                    <div class="text-[10px] font-bold text-[#0f294a] uppercase">${item.domain}</div>
+                    <div class="text-[11px] text-slate-700 leading-snug mt-0.5">${item.statement}</div>
+                  </div>
+                  <select onchange="updateCoreValueRating('${l.id}', '${item.key}', this.value)" class="text-xs font-bold bg-white border border-slate-200 rounded-lg px-2 py-1.5 outline-none cursor-pointer">
+                    ${['AO', 'SO', 'RO', 'NO'].map(code => `<option value="${code}" ${cv[item.key] === code ? 'selected' : ''}>${code}</option>`).join('')}
+                  </select>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-semibold text-slate-500 mr-1">Quick Behavioral Tags:</span>
+                ${BEHAVIOR_TAGS.map(tag => {
+                  const active = (cv.pos || []).includes(tag.id) || (cv.neg || []).includes(tag.id);
+                  const style = active
+                    ? (tag.type === 'pos' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-amber-500 text-white border-amber-500')
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+                  return `<button onclick="toggleBehaviorTag('${l.id}', '${tag.id}', '${tag.type}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${style}">${tag.label}</button>`;
+                }).join('')}
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Adviser's Narrative Remark (${term})</label>
+                <textarea rows="2" onchange="updateLearnerRemark('${l.id}', this.value)" placeholder="Enter narrative feedback for SF9 report card..." class="w-full text-xs p-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-400 outline-none">${escapeHtml(cv.remark || '')}</textarea>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateCoreValueRating(learnerId, key, val) {
+      const l = getActiveSection().learners.find(x => x.id === learnerId);
+      l.coreValues[appState.activeTerm][key] = val;
+      saveState();
+    }
+
+    function toggleBehaviorTag(learnerId, tagId, type) {
+      const l = getActiveSection().learners.find(x => x.id === learnerId);
+      const cv = l.coreValues[appState.activeTerm];
+      const arrKey = type === 'pos' ? 'pos' : 'neg';
+      if (!cv[arrKey]) cv[arrKey] = [];
+      const idx = cv[arrKey].indexOf(tagId);
+      if (idx === -1) cv[arrKey].push(tagId);
+      else cv[arrKey].splice(idx, 1);
+      saveState();
+      renderCoreValuesTab();
+    }
+
+    function updateLearnerRemark(learnerId, text) {
+      const l = getActiveSection().learners.find(x => x.id === learnerId);
+      l.coreValues[appState.activeTerm].remark = text;
+      saveState();
+    }
+
+    function buildSmartRemark(sec, term, learner) {
+      const avg = computeLearnerTermAverage(sec, term, learner.id);
+      const cv = learner.coreValues[term];
+      const posLabels = (cv.pos || []).map(id => BEHAVIOR_TAGS.find(t => t.id === id)?.label.toLowerCase()).filter(Boolean);
+      const negLabels = (cv.neg || []).map(id => BEHAVIOR_TAGS.find(t => t.id === id)?.label.toLowerCase()).filter(Boolean);
+
+      let acadPhrase = 'Shows steady engagement across learning areas.';
+      if (avg !== null) {
+        if (avg >= 90) acadPhrase = `Demonstrates outstanding academic performance (${avg.toFixed(1)} average) with commendable mastery of competencies.`;
+        else if (avg >= 85) acadPhrase = `Exhibits very satisfactory academic achievement (${avg.toFixed(1)} average) and consistent class participation.`;
+        else if (avg >= 75) acadPhrase = `Shows satisfactory progress (${avg.toFixed(1)} average) and meets expected learning competencies.`;
+        else acadPhrase = `Needs focused academic intervention (${avg.toFixed(1)} average) and closer guidance in completing required outputs.`;
+      }
+      let conductPhrase = '';
+      if (posLabels.length > 0) conductPhrase += ` Noted for being ${posLabels.join(', ')}.`;
+      if (negLabels.length > 0) conductPhrase += ` Encouraged to address: ${negLabels.join(', ')}.`;
+      return (acadPhrase + conductPhrase).trim();
+    }
+
+    function generateSingleRemark(learnerId) {
+      const sec = getActiveSection();
+      const l = sec.learners.find(x => x.id === learnerId);
+      l.coreValues[appState.activeTerm].remark = buildSmartRemark(sec, appState.activeTerm, l);
+      saveState();
+      renderCoreValuesTab();
+      showToast('Narrative remark generated.', 'emerald');
+    }
+
+    function autoGenerateAllRemarks() {
+      const sec = getActiveSection();
+      sec.learners.forEach(l => {
+        if (!l.coreValues) l.coreValues = createBlankCoreValues();
+        l.coreValues[appState.activeTerm].remark = buildSmartRemark(sec, appState.activeTerm, l);
+      });
+      saveState();
+      renderCoreValuesTab();
+      showToast('Generated remarks for all learners.', 'emerald');
+    }
+
+    function setAllCoreValuesAO() {
+      const sec = getActiveSection();
+      const term = appState.activeTerm;
+      sec.learners.forEach(l => {
+        if (!l.coreValues) l.coreValues = createBlankCoreValues();
+        CORE_VALUE_ITEMS.forEach(item => { l.coreValues[term][item.key] = 'AO'; });
+      });
+      saveState();
+      renderCoreValuesTab();
+      showToast(`All Core Values set to AO for ${term}.`, 'emerald');
+    }
+
+    // =========================================================
+    // SECTION MANAGEMENT, BACKUP & PRINT PREVIEWS
+    // =========================================================
+
+    function openSectionModal(sectionId = null) {
+      document.getElementById('section-form').reset();
+      document.getElementById('sf-id').value = '';
+      if (sectionId) {
+        const s = appState.sections.find(x => x.id === sectionId);
+        if (!s) return;
+        document.getElementById('section-modal-title').textContent = 'Edit Advisory Section';
+        document.getElementById('sf-id').value = s.id;
+        document.getElementById('sf-grade').value = s.grade;
+        document.getElementById('sf-name').value = s.name;
+        document.getElementById('sf-teacher').value = s.teacher;
+        document.getElementById('sf-head').value = s.schoolHead;
+      } else {
+        document.getElementById('section-modal-title').textContent = 'Add New Advisory Section';
+      }
+      document.getElementById('section-modal').classList.remove('hidden');
+    }
+
+    function saveSectionForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('sf-id').value;
+      const payload = {
+        grade: document.getElementById('sf-grade').value,
+        name: document.getElementById('sf-name').value.trim().toUpperCase(),
+        teacher: document.getElementById('sf-teacher').value.trim().toUpperCase(),
+        schoolHead: document.getElementById('sf-head').value.trim()
+      };
+
+      if (id) {
+        const idx = appState.sections.findIndex(x => x.id === id);
+        if (idx !== -1) appState.sections[idx] = { ...appState.sections[idx], ...payload };
+        showToast('Section updated.', 'emerald');
+      } else {
+        const subjects = {};
+        DEFAULT_SUBJECTS.forEach(s => { subjects[s.name] = createBlankSubjectData(s.weights); });
+        const newId = 'sec-' + Date.now();
+        appState.sections.push({ id: newId, ...payload, learners: [], subjects });
+        appState.activeSectionId = newId;
+        showToast(`Created Grade ${payload.grade} - ${payload.name}.`, 'emerald');
+      }
+      saveState();
+      closeModal('section-modal');
+      renderAll();
+    }
+
+    function openManageSectionsModal() {
+      const list = document.getElementById('manage-sections-list');
+      list.innerHTML = appState.sections.map(s => `
+        <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50">
+          <div>
+            <div class="font-bold text-slate-900">Grade ${s.grade} - ${escapeHtml(s.name)}</div>
+            <div class="text-[11px] text-slate-500">Adviser: ${escapeHtml(s.teacher)} • ${s.learners.length} Learners</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="closeModal('manage-sections-modal'); openSectionModal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-semibold text-slate-700 hover:bg-slate-100">Edit</button>
+            ${appState.sections.length > 1 ? `<button onclick="deleteSection('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 font-semibold text-rose-700 hover:bg-rose-100">Delete</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('manage-sections-modal').classList.remove('hidden');
+    }
+
+    function deleteSection(sectionId) {
+      if (appState.sections.length <= 1) return;
+      appState.sections = appState.sections.filter(s => s.id !== sectionId);
+      if (appState.activeSectionId === sectionId) appState.activeSectionId = appState.sections[0].id;
+      saveState();
+      openManageSectionsModal();
+      renderAll();
+      showToast('Section deleted.', 'slate');
+    }
+
+    function exportBackupJSON() {
+      const dateStr = new Date().toISOString().slice(0, 10);
+      downloadFile(JSON.stringify(appState, null, 2), `LRNHS_GradePortal_Backup_${dateStr}.json`, 'application/json');
+      showToast('JSON backup downloaded.', 'emerald');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.sections) || parsed.sections.length === 0) throw new Error('Invalid');
+          appState = { ...getSeedData(), ...parsed };
+          saveState();
+          applySchoolLogo();
+          renderAll();
+          showToast('Backup restored successfully!', 'emerald');
+        } catch (err) {
+          showToast('Failed to restore JSON: Invalid format.', 'rose');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function getDepEdHeaderHTML(docTitle, subtitle) {
+      const seal = appState.schoolLogo || DEFAULT_SCHOOL_SEAL_SVG;
+      return `
+        <div class="border-b-2 border-slate-900 pb-3 mb-4 flex items-center justify-between gap-4">
+          <div class="w-12 h-12 rounded-full border border-slate-300 flex items-center justify-center text-[9px] font-extrabold text-slate-700 text-center">DepEd</div>
+          <div class="text-center flex-1">
+            <p class="text-[10px] uppercase tracking-wider font-bold text-slate-700">Republic of the Philippines • Department of Education • Region II • Division of Isabela</p>
+            <h1 class="text-base sm:text-lg font-extrabold uppercase text-slate-950">Lanting Region National High School (School ID: 300580)</h1>
+            <p class="text-xs font-extrabold uppercase text-[#0f294a] mt-1">${docTitle}</p>
+            <p class="text-[11px] font-semibold text-slate-700 mt-0.5">${subtitle}</p>
+          </div>
+          <img src="${seal}" alt="LRNHS Seal" class="w-12 h-12 rounded-full object-contain" />
+        </div>
+      `;
+    }
+
+    function printClassRecordSheet() {
+      const sec = getActiveSection();
+      const subName = appState.activeSubject;
+      const subObj = sec.subjects[subName];
+      const termKey = appState.activeTerm;
+      const termData = subObj.terms[termKey];
+      const hps = termData.hps;
+      const wwHpsTot = hps.ww.reduce((a, b) => a + (Number(b) || 0), 0);
+      const ptHpsTot = hps.pt.reduce((a, b) => a + (Number(b) || 0), 0);
+      const { males, females } = getSortedLearners(sec);
+
+      const renderPrintGroup = (label, list) => {
+        if (list.length === 0) return '';
+        let r = `<tr><td colspan="22" class="bg-slate-800 text-white font-extrabold px-2.5 py-1 text-[10px] uppercase">${label}</td></tr>`;
+        list.forEach((l, i) => {
+          const sc = termData.scores[l.id] || { ww: [], pt: [], qa: '' };
+          const res = computeSubjectGrade(subObj, termKey, l.id);
+          r += `
+            <tr class="border-b border-slate-300 text-[11px]">
+              <td class="px-2 py-1 font-bold border-r border-slate-300 whitespace-nowrap">${i + 1}. ${escapeHtml(l.name)}</td>
+              ${[0, 1, 2, 3, 4].map(k => `<td class="p-1 text-center">${sc.ww?.[k] ?? ''}</td>`).join('')}
+              <td class="p-1 text-center font-bold bg-blue-50">${res ? res.wwTot : 0}</td>
+              <td class="p-1 text-center bg-blue-50">${res ? res.wwPS.toFixed(1) : '—'}</td>
+              <td class="p-1 text-center font-extrabold bg-blue-100 border-r border-slate-300">${res ? res.wwWS.toFixed(1) : '—'}</td>
+              ${[0, 1, 2, 3].map(k => `<td class="p-1 text-center">${sc.pt?.[k] ?? ''}</td>`).join('')}
+              <td class="p-1 text-center font-bold bg-emerald-50">${res ? res.ptTot : 0}</td>
+              <td class="p-1 text-center bg-emerald-50">${res ? res.ptPS.toFixed(1) : '—'}</td>
+              <td class="p-1 text-center font-extrabold bg-emerald-100 border-r border-slate-300">${res ? res.ptWS.toFixed(1) : '—'}</td>
+              <td class="p-1 text-center">${sc.qa ?? ''}</td>
+              <td class="p-1 text-center bg-purple-50">${res ? res.qaPS.toFixed(1) : '—'}</td>
+              <td class="p-1 text-center font-extrabold bg-purple-100 border-r border-slate-300">${res ? res.qaWS.toFixed(1) : '—'}</td>
+              <td class="p-1 text-center font-bold">${res ? res.initialGrade.toFixed(2) : '—'}</td>
+              <td class="p-1 text-center font-extrabold ${res && !res.passed ? 'text-rose-600' : 'text-[#0f294a]'}">${res ? res.transmuted : '—'}</td>
+              <td class="p-1 text-center font-extrabold ${res ? (res.passed ? 'text-emerald-700' : 'text-rose-600') : ''}">${res ? (res.passed ? 'PASSED' : 'FAILED') : '—'}</td>
+            </tr>
+          `;
+        });
+        return r;
+      };
+
+      const html = `
+        ${getDepEdHeaderHTML('DepEd Class Record Sheet (DO 8, s. 2015)', `SY 2026–2027 • Grade ${sec.grade} – ${escapeHtml(sec.name)} (${escapeHtml(subName)}) • ${termKey}`)}
+        <table class="w-full text-[11px] border-collapse border border-slate-300">
+          <thead>
+            <tr class="bg-[#0f294a] text-white text-[9px] uppercase">
+              <th rowspan="2" class="px-2 py-1.5 text-left">Learner's Name</th>
+              <th colspan="8" class="py-1 text-center bg-blue-900">Written Works (${subObj.weights.ww}%)</th>
+              <th colspan="7" class="py-1 text-center bg-emerald-900">Performance Tasks (${subObj.weights.pt}%)</th>
+              <th colspan="3" class="py-1 text-center bg-purple-900">Quarterly Exam (${subObj.weights.qa}%)</th>
+              <th rowspan="2" class="px-1.5 py-1 text-center">Initial</th>
+              <th rowspan="2" class="px-1.5 py-1 text-center">Grade</th>
+              <th rowspan="2" class="px-1.5 py-1 text-center">Remark</th>
+            </tr>
+            <tr class="bg-slate-100 text-[9px] font-bold border-b border-slate-300">
+              <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>Tot</th><th>PS</th><th>WS</th>
+              <th>1</th><th>2</th><th>3</th><th>4</th><th>Tot</th><th>PS</th><th>WS</th>
+              <th>QA</th><th>PS</th><th>WS</th>
+            </tr>
+            <tr class="bg-amber-50 border-b border-amber-300 text-[10px] font-extrabold">
+              <td class="px-2 py-1">HIGHEST POSSIBLE SCORE</td>
+              ${hps.ww.map(v => `<td class="text-center">${v}</td>`).join('')}
+              <td class="text-center bg-amber-100">${wwHpsTot}</td><td class="text-center">100</td><td class="text-center">${subObj.weights.ww}%</td>
+              ${hps.pt.map(v => `<td class="text-center">${v}</td>`).join('')}
+              <td class="text-center bg-amber-100">${ptHpsTot}</td><td class="text-center">100</td><td class="text-center">${subObj.weights.pt}%</td>
+              <td class="text-center">${hps.qa}</td><td class="text-center">100</td><td class="text-center">${subObj.weights.qa}%</td>
+              <td class="text-center">100</td><td class="text-center">100</td><td class="text-center">PASS</td>
+            </tr>
+          </thead>
+          <tbody>${renderPrintGroup('Male', males)}${renderPrintGroup('Female', females)}</tbody>
+        </table>
+        <div class="pt-6 mt-6 border-t border-slate-300 flex justify-between text-[11px] text-slate-700">
+          <div>Prepared by: <strong>${escapeHtml(sec.teacher)}</strong> (Subject Teacher / Adviser)</div>
+          <div>Noted by: <strong>${escapeHtml(sec.schoolHead)}</strong> (School Head)</div>
+        </div>
+      `;
+      openPrintModal(`DepEd Class Record — ${subName} (${termKey})`, html);
+    }
+
+    function printLearnersReport() {
+      const sec = getActiveSection();
+      const { males, females } = getSortedLearners(sec);
+      const renderRows = (title, list) => {
+        if (!list.length) return '';
+        return `
+          <tr><td colspan="6" class="bg-slate-800 text-white font-bold px-3 py-1 text-[10px] uppercase">${title} (${list.length})</td></tr>
+          ${list.map((l, i) => `
+            <tr class="border-b border-slate-200 text-xs">
+              <td class="py-1.5 px-3">${i + 1}</td>
+              <td class="py-1.5 px-3 font-mono">${escapeHtml(l.lrn)}</td>
+              <td class="py-1.5 px-3 font-bold">${escapeHtml(l.name)}</td>
+              <td class="py-1.5 px-3">${l.age}</td>
+              <td class="py-1.5 px-3">${escapeHtml(l.guardian || '—')}</td>
+              <td class="py-1.5 px-3">${escapeHtml(l.address || '—')}</td>
+            </tr>
+          `).join('')}
+        `;
+      };
+      const html = `
+        ${getDepEdHeaderHTML('School Form 1 (SF1) — Advisory Class Masterlist', `SY 2026–2027 • Grade ${sec.grade} – ${escapeHtml(sec.name)} • Adviser: ${escapeHtml(sec.teacher)}`)}
+        <table class="w-full text-left border-collapse border border-slate-300">
+          <thead>
+            <tr class="bg-slate-100 text-[11px] font-bold border-b border-slate-300">
+              <th class="py-2 px-3">#</th><th class="py-2 px-3">LRN</th><th class="py-2 px-3">Learner's Name</th><th class="py-2 px-3">Age</th><th class="py-2 px-3">Parent / Guardian</th><th class="py-2 px-3">Address</th>
+            </tr>
+          </thead>
+          <tbody>${renderRows('Male', males)}${renderRows('Female', females)}</tbody>
+        </table>
+      `;
+      openPrintModal('Advisory Masterlist (SF1)', html);
+    }
+
+    function printSF2Report() {
+      const sec = getActiveSection();
+      const monthVal = document.getElementById('att-month').value || new Date().toISOString().slice(0, 7);
+      const weekdays = getWeekdaysInMonth(monthVal);
+      const { all } = getSortedLearners(sec);
+      const html = `
+        ${getDepEdHeaderHTML('School Form 2 (SF2) — Daily Attendance Report', `Month: ${monthVal} • Grade ${sec.grade} – ${escapeHtml(sec.name)} • Adviser: ${escapeHtml(sec.teacher)}`)}
+        <table class="w-full text-[10px] border-collapse border border-slate-300">
+          <thead>
+            <tr class="bg-slate-100 font-bold border-b border-slate-300">
+              <th class="p-1.5 text-left">Learner's Name</th>
+              ${weekdays.map(d => `<th class="p-1 text-center">${d.day}</th>`).join('')}
+              <th class="p-1 text-center">P</th><th class="p-1 text-center">A</th><th class="p-1 text-center">L</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${all.map((l, idx) => {
+              const att = l.attendance || {};
+              let p = 0, a = 0, late = 0;
+              weekdays.forEach(d => {
+                if (att[d.iso] === 'P') p++;
+                if (att[d.iso] === 'A') a++;
+                if (att[d.iso] === 'L') late++;
+              });
+              return `
+                <tr class="border-b border-slate-200">
+                  <td class="p-1.5 font-semibold whitespace-nowrap">${idx + 1}. ${escapeHtml(l.name)}</td>
+                  ${weekdays.map(d => `<td class="p-1 text-center font-bold">${att[d.iso] || ''}</td>`).join('')}
+                  <td class="p-1 text-center font-bold">${p}</td>
+                  <td class="p-1 text-center font-bold">${a}</td>
+                  <td class="p-1 text-center font-bold">${late}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+      openPrintModal(`SF2 Attendance (${monthVal})`, html);
+    }
+
+    function buildSF9CardHTML(sec, learner) {
+      const subNames = Object.keys(sec.subjects);
+      let termSums = { T1: [], T2: [], T3: [] };
+      let subjectRows = '';
+
+      subNames.forEach(sub => {
+        const g1 = computeSubjectGrade(sec.subjects[sub], 'T1', learner.id)?.transmuted ?? null;
+        const g2 = computeSubjectGrade(sec.subjects[sub], 'T2', learner.id)?.transmuted ?? null;
+        const g3 = computeSubjectGrade(sec.subjects[sub], 'T3', learner.id)?.transmuted ?? null;
+        if (g1 !== null) termSums.T1.push(g1);
+        if (g2 !== null) termSums.T2.push(g2);
+        if (g3 !== null) termSums.T3.push(g3);
+
+        const valid = [g1, g2, g3].filter(v => v !== null);
+        const fin = valid.length ? Math.round(valid.reduce((a, b) => a + b, 0) / valid.length) : null;
+        const rem = fin !== null ? (fin >= 75 ? 'PASSED' : 'FAILED') : '—';
+
+        subjectRows += `
+          <tr class="border-b border-slate-300 text-[11px]">
+            <td class="py-1 px-2 font-semibold">${escapeHtml(sub)}</td>
+            <td class="py-1 px-2 text-center">${g1 ?? ''}</td>
+            <td class="py-1 px-2 text-center">${g2 ?? ''}</td>
+            <td class="py-1 px-2 text-center">${g3 ?? ''}</td>
+            <td class="py-1 px-2 text-center font-extrabold">${fin ?? ''}</td>
+            <td class="py-1 px-2 text-center font-bold ${fin !== null && fin < 75 ? 'text-rose-600' : ''}">${rem}</td>
+          </tr>
+        `;
+      });
+
+      const avg1 = termSums.T1.length ? Math.round(termSums.T1.reduce((a, b) => a + b, 0) / termSums.T1.length) : '';
+      const avg2 = termSums.T2.length ? Math.round(termSums.T2.reduce((a, b) => a + b, 0) / termSums.T2.length) : '';
+      const avg3 = termSums.T3.length ? Math.round(termSums.T3.reduce((a, b) => a + b, 0) / termSums.T3.length) : '';
+      const validAvgs = [avg1, avg2, avg3].filter(v => v !== '');
+      const genAvg = validAvgs.length ? Math.round(validAvgs.reduce((a, b) => a + b, 0) / validAvgs.length) : '';
+      const cv = learner.coreValues || createBlankCoreValues();
+
+      return `
+        <div class="sf9-card-page border border-slate-400 p-5 rounded-lg space-y-4">
+          ${getDepEdHeaderHTML('School Form 9 (SF9) — Learner’s Progress Report Card', 'SY 2026–2027 • Junior High School')}
+          <div class="grid grid-cols-2 gap-2 text-[11px] bg-slate-50 p-3 rounded border border-slate-200">
+            <div><strong>Name:</strong> ${escapeHtml(learner.name)}</div>
+            <div><strong>LRN:</strong> <span class="font-mono">${escapeHtml(learner.lrn)}</span></div>
+            <div><strong>Grade &amp; Section:</strong> Grade ${sec.grade} – ${escapeHtml(sec.name)}</div>
+            <div><strong>Age / Sex:</strong> ${learner.age} / ${learner.sex}</div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <h4 class="text-[11px] font-extrabold uppercase bg-[#0f294a] text-white px-2.5 py-1">Report on Learning Progress and Achievement</h4>
+              <table class="w-full border-collapse border border-slate-300 text-[11px]">
+                <thead>
+                  <tr class="bg-slate-100 font-bold border-b border-slate-300">
+                    <th class="py-1 px-2 text-left">Learning Areas</th>
+                    <th class="py-1 px-1.5 text-center">T1</th>
+                    <th class="py-1 px-1.5 text-center">T2</th>
+                    <th class="py-1 px-1.5 text-center">T3</th>
+                    <th class="py-1 px-1.5 text-center">Final</th>
+                    <th class="py-1 px-2 text-center">Remarks</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${subjectRows}
+                  <tr class="bg-slate-100 font-extrabold">
+                    <td class="py-1.5 px-2">General Average</td>
+                    <td class="py-1.5 px-2 text-center">${avg1}</td>
+                    <td class="py-1.5 px-2 text-center">${avg2}</td>
+                    <td class="py-1.5 px-2 text-center">${avg3}</td>
+                    <td class="py-1.5 px-2 text-center text-[#0f294a]">${genAvg}</td>
+                    <td class="py-1.5 px-2 text-center">${genAvg !== '' ? (genAvg >= 75 ? 'PROMOTED' : 'RETAINED') : ''}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <h4 class="text-[11px] font-extrabold uppercase bg-[#0f294a] text-white px-2.5 py-1">Report on Learner's Observed Values</h4>
+                <table class="w-full border-collapse border border-slate-300 text-[10px]">
+                  <thead>
+                    <tr class="bg-slate-100 font-bold border-b border-slate-300">
+                      <th class="py-1 px-2 text-left">Core Values / Behavior Statement</th>
+                      <th class="py-1 px-1.5 text-center">T1</th>
+                      <th class="py-1 px-1.5 text-center">T2</th>
+                      <th class="py-1 px-1.5 text-center">T3</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${CORE_VALUE_ITEMS.map(item => `
+                      <tr class="border-b border-slate-200">
+                        <td class="py-1 px-2">${item.statement}</td>
+                        <td class="py-1 px-1.5 text-center font-bold">${cv.T1?.[item.key] || 'AO'}</td>
+                        <td class="py-1 px-1.5 text-center font-bold">${cv.T2?.[item.key] || 'AO'}</td>
+                        <td class="py-1 px-1.5 text-center font-bold">${cv.T3?.[item.key] || 'AO'}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+              <div class="border border-slate-300 p-2.5 rounded text-[11px]">
+                <div class="font-bold text-slate-700 uppercase text-[10px] mb-1">Adviser's Narrative Remarks (${appState.activeTerm}):</div>
+                <p class="italic text-slate-800">${escapeHtml(cv[appState.activeTerm]?.remark || 'Keep up the good work.')}</p>
+              </div>
+            </div>
+          </div>
+          <div class="pt-4 border-t border-slate-300 grid grid-cols-2 gap-8 text-center text-[11px]">
+            <div>
+              <div class="font-extrabold uppercase underline">${escapeHtml(sec.teacher)}</div>
+              <div class="text-slate-600">Class Adviser</div>
+            </div>
+            <div>
+              <div class="font-extrabold uppercase underline">${escapeHtml(sec.schoolHead)}</div>
+              <div class="text-slate-600">School Principal / Head</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openSingleSF9Preview(learnerId) {
+      const sec = getActiveSection();
+      const l = sec.learners.find(x => x.id === learnerId);
+      if (!l) return;
+      openPrintModal(`SF9 Report Card — ${l.name}`, buildSF9CardHTML(sec, l));
+    }
+
+    function printAllSF9Cards() {
+      const sec = getActiveSection();
+      const { all } = getSortedLearners(sec);
+      if (!all.length) {
+        showToast('No learners in this section to print.', 'amber');
+        return;
+      }
+      openPrintModal(`Batch SF9 Report Cards — Grade ${sec.grade} ${sec.name} (${all.length} Learners)`, all.map(l => buildSF9CardHTML(sec, l)).join(''));
+    }
+
+    function openPrintModal(title, innerHTML) {
+      document.getElementById('print-modal-title').textContent = title;
+      document.getElementById('print-preview-paper').innerHTML = innerHTML;
+      document.getElementById('print-preview-modal').classList.remove('hidden');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    function exportLearnersCSV() {
+      const sec = getActiveSection();
+      const { all } = getSortedLearners(sec);
+      const headers = ['LRN', 'Name', 'Sex', 'Age', 'Guardian', 'Contact', 'Address'];
+      const rows = all.map(l => [l.lrn, l.name, l.sex, l.age, l.guardian || '', l.contact || '', l.address || '']);
+      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadFile(csv, `SF1_Masterlist_G${sec.grade}_${sec.name}.csv`, 'text/csv');
+      showToast('Masterlist CSV exported.', 'emerald');
+    }
+
+    function exportClassRecordCSV() {
+      const sec = getActiveSection();
+      const subName = appState.activeSubject;
+      const subObj = sec.subjects[subName];
+      const termKey = appState.activeTerm;
+      const { all } = getSortedLearners(sec);
+      const headers = ['Sex', 'Learner Name', 'WW Total', 'WW WS', 'PT Total', 'PT WS', 'QA Score', 'QA WS', 'Initial Grade', 'Transmuted Grade', 'Remark'];
+      const rows = all.map(l => {
+        const res = computeSubjectGrade(subObj, termKey, l.id);
+        return [
+          l.sex, l.name,
+          res ? res.wwTot : 0, res ? res.wwWS.toFixed(2) : '',
+          res ? res.ptTot : 0, res ? res.ptWS.toFixed(2) : '',
+          res ? res.qaVal : '', res ? res.qaWS.toFixed(2) : '',
+          res ? res.initialGrade.toFixed(2) : '', res ? res.transmuted : '',
+          res ? (res.passed ? 'PASSED' : 'FAILED') : ''
+        ];
+      });
+      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadFile(csv, `ClassRecord_G${sec.grade}_${sec.name}_${subName}_${termKey}.csv`, 'text/csv');
+      showToast('Class Record CSV exported.', 'emerald');
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, tone = 'slate') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        emerald: 'bg-emerald-700 text-white',
+        rose: 'bg-rose-700 text-white',
+        amber: 'bg-amber-500 text-amber-950',
+        slate: 'bg-slate-900 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-enter px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg ${colors[tone] || colors.slate}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function showConfirmToast(message, onConfirm) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast-enter bg-slate-900 text-white px-4 py-3 rounded-xl text-xs shadow-xl flex items-center gap-3';
+      el.innerHTML = `
+        <span class="font-medium">${escapeHtml(message)}</span>
+        <button class="confirm-yes px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 font-bold">Yes</button>
+        <button class="confirm-no px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-semibold">Cancel</button>
+      `;
+      el.querySelector('.confirm-yes').onclick = () => { el.remove(); onConfirm(); };
+      el.querySelector('.confirm-no').onclick = () => el.remove();
+      container.appendChild(el);
+    }
+
+    // Initialize Application & Check URL Params (?portal=student&db=FILE_ID)
+    window.addEventListener('DOMContentLoaded', async () => {
+      applySchoolLogo();
+      const params = new URLSearchParams(window.location.search);
+      const dbId = params.get('db');
+      if (dbId) await loadPublicGoogleDriveDatabase(dbId);
+
+      if (params.get('portal') === 'student') {
+        enterStudentPortal('login');
+      } else {
+        showOnlyView('portal-gateway-view');
+      }
+    });
+  </script>
+</body>
+</html>
