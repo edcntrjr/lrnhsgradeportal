@@ -7401,104 +7401,79 @@
         if (typeof fin === 'number' && !isSubComp) finals.push(fin);
         return `
           <tr class="border-b border-slate-300">
-            <td class="p-1.5 border-r border-slate-300 font-bold">${escapeHtml(s)}</td>
+            <td style="${isSubComp ? 'font-style:italic' : ''}">${escapeHtml(({'Araling Panlipunan':'Araling Panlipunan (AP)','Edukasyon sa Pagpapakatao':'Edukasyon sa Pagpapakatao (ESP)','Technology and Livelihood Education':'Technology and Livelihood Education (TLE)',AP:'Araling Panlipunan (AP)',ESP:'Edukasyon sa Pagpapakatao (ESP)',TLE:'Technology and Livelihood Education (TLE)'})[s] || s)}</td>
             <td class="p-1.5 text-center border-r border-slate-300">${t1 ?? '—'}</td>
             <td class="p-1.5 text-center border-r border-slate-300">${t2 ?? '—'}</td>
             <td class="p-1.5 text-center border-r border-slate-300">${t3 ?? '—'}</td>
             <td class="p-1.5 text-center font-extrabold border-r border-slate-300">${fin ?? '—'}</td>
-            <td class="p-1.5 text-center font-bold">${getGradeDescriptor(fin)}</td>
+            <td class="p-1.5 text-center font-bold">${isSubComp || fin === null ? '' : fin >= 75 ? 'Passed' : 'Failed'}</td>
           </tr>
         `;
       }).join('');
 
-      const genAvg = finals.length ? (finals.reduce((a, b) => a + b, 0) / finals.length).toFixed(2) : '—';
-      const honors = finals.length ? getHonorsRemark(Number(genAvg), finals) : '—';
-      const att = computeLearnerAttendanceTotals(learner, '');
-      const q = appState.activeQuarter || 'Q1';
-      const cvRatings = learner.coreValues?.[q]?.ratings || {};
-      const remark = learner.coreValues?.[q]?.remark || '';
-      const photoSrc = appState.studentMaster?.[learner.lrn]?.photo || learner.photo || DEFAULT_AVATAR_SVG;
 
+      const genAvg = finals.length ? (finals.reduce((a,b)=>a+b,0)/finals.length).toFixed(2) : '—';
+      const year = Number(String(appState.activeSchoolYear).match(/\d{4}/)?.[0]);
+      const months = ['Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr'];
+      const attendance = months.map((_,i)=>{
+        const m = (i+5)%12+1;
+        const ym = (year+(i>=7?1:0))+'-'+String(m).padStart(2,'0');
+        const dates = new Set((sec.learners || []).flatMap(l=>Object.keys(l.attendance || {}).filter(d=>d.startsWith(ym) && l.attendance[d])));
+        const t = computeLearnerAttendanceTotals(learner,ym);
+        return {days:dates.size,present:t.present,absent:t.absent};
+      });
+      const attRow = (label,key)=>'<tr><th>'+label+'</th>'+attendance.map(a=>'<td>'+(a.days?a[key]:'')+'</td>').join('')+'<th>'+attendance.reduce((n,a)=>n+a[key],0)+'</th></tr>';
+      const principal = escapeHtml(appState.adminConfig.principalName || '');
+      const adviser = escapeHtml(sec.teacher || '');
+      const sig = (name,label)=>'<div class="sf9-sign"><b>'+name+'</b><div>'+label+'</div></div>';
       return `
-        <div class="border border-slate-400 p-5 mb-6 break-after-page">
-          ${getDepEdHeaderHTML('SCHOOL FORM 9 (SF9) — LEARNER PROGRESS REPORT CARD', `${appState.activeSchoolYear}`)}
-          <div class="flex items-center justify-between gap-3 text-xs mb-3 bg-slate-50 p-2.5 border border-slate-300">
-            <div class="grid grid-cols-2 gap-x-6 gap-y-1 flex-1">
-              <div><strong>Learner's Name:</strong> ${escapeHtml(learner.name)}</div>
-              <div><strong>LRN:</strong> ${escapeHtml(learner.lrn)}</div>
-              <div><strong>Grade &amp; Class:</strong> Grade ${escapeHtml(sec.grade)} – ${escapeHtml(sec.name)}</div>
-              <div><strong>Sex / Age:</strong> ${escapeHtml(learner.sex)} / ${escapeHtml(learner.age ?? '—')}</div>
-            </div>
-            <img src="${photoSrc}" alt="Student Photo" style="width:52px;height:52px;object-fit:cover;border:1px solid #94a3b8;border-radius:8px;" />
+      <style>
+      .sf9-sheet{display:grid;grid-template-columns:1fr 1fr;gap:5mm;width:281mm;max-width:none;color:#000;background:white;font:9pt/1.16 "Times New Roman",serif;margin:0 auto 5mm;box-sizing:border-box}
+      .sf9-panel{border:1px solid #000;padding:4mm;min-width:0;min-height:194mm;box-sizing:border-box;display:flex;flex-direction:column;gap:2mm}
+      .sf9-sheet table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8.5pt}
+      .sf9-sheet th,.sf9-sheet td{border:0.6pt solid #000;padding:1mm!important;text-align:center;vertical-align:middle}
+      .sf9-sheet .sf9-grades td:first-child{text-align:left}
+      .sf9-sheet h3{text-align:center;font-size:9pt;font-weight:bold;margin:0}
+      .sf9-sheet .sf9-sign{text-align:center;flex:1}
+      .sf9-sign b{display:block;border-bottom:0.6pt solid black;min-height:4mm}
+      .sf9-sheet .sf9-pair{display:flex;gap:8mm;align-items:end}
+      .sf9-sheet .sf9-line{display:inline-block;border-bottom:0.6pt solid black;min-width:25mm}
+      .sf9-sheet .sf9-descriptors td,.sf9-sheet .sf9-descriptors th{border:0;padding:0.2mm!important}
+      @media print{
+        @page sf9Landscape{size:A4 landscape;margin:8mm}
+        .sf9-sheet{page:sf9Landscape;margin:0;break-inside:avoid;break-after:page}
+        .sf9-sheet:last-child{break-after:auto}
+        #print-modal-area:has(.sf9-sheet){padding:0!important}
+        body:has(.sf9-sheet)>:not(#print-modal){display:none!important}
+      }
+      </style>
+      <div class="sf9-sheet">
+        <section class="sf9-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;text-align:center">
+            <img src="${escapeHtml(appState.branding.leftLogo || '')}" style="width:21mm;height:21mm;object-fit:contain" alt="DepEd logo">
+            <div>Republic of the Philippines<br>Department of Education<br>Region 02<br>Schools Division of Isabela<br>Roxas East District<br>Roxas, Isabela</div>
+            <img src="${escapeHtml(appState.branding.rightLogo || '')}" style="width:21mm;height:21mm;object-fit:contain" alt="School logo">
           </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <div class="text-[11px] font-extrabold uppercase mb-1">Report on Learning Progress and Achievement</div>
-              <table class="w-full text-[10px] border-collapse border border-slate-400">
-                <thead>
-                  <tr class="bg-slate-100 border-b border-slate-400 font-bold">
-                    <th class="p-1.5 text-left border-r border-slate-300">Learning Areas</th>
-                    <th class="p-1.5 text-center border-r border-slate-300">T1</th>
-                    <th class="p-1.5 text-center border-r border-slate-300">T2</th>
-                    <th class="p-1.5 text-center border-r border-slate-300">T3</th>
-                    <th class="p-1.5 text-center border-r border-slate-300">Final</th>
-                    <th class="p-1.5 text-center">Remarks</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${rows}
-                  <tr class="bg-slate-100 font-extrabold">
-                    <td colspan="4" class="p-1.5 text-right border-r border-slate-300">General Average:</td>
-                    <td class="p-1.5 text-center border-r border-slate-300">${genAvg}</td>
-                    <td class="p-1.5 text-center">${escapeHtml(honors)}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="space-y-3">
-              <div>
-                <div class="text-[11px] font-extrabold uppercase mb-1">Report on Learner's Observed Values (${formatTermLabel(q)})</div>
-                <table class="w-full text-[10px] border-collapse border border-slate-400">
-                  <thead>
-                    <tr class="bg-slate-100 border-b border-slate-400 font-bold">
-                      <th class="p-1 text-left border-r border-slate-300">Core Values &amp; Behavior Statements</th>
-                      <th class="p-1 text-center">Rating</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${DEPED_CORE_VALUES.map(cv => `
-                      <tr class="border-b border-slate-300">
-                        <td class="p-1 border-r border-slate-300"><strong>${escapeHtml(cv.area)}:</strong> ${escapeHtml(cv.statement)}</td>
-                        <td class="p-1 text-center font-bold">${escapeHtml(cvRatings[cv.id] || 'AO')}</td>
-                      </tr>
-                    `).join('')}
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="text-[10px] border border-slate-400 p-2">
-                <strong>Attendance Record:</strong> Present: ${att.present} • Absent: ${att.absent} • Late: ${att.late} • Excused: ${att.excused}
-              </div>
-              <div class="text-[10px] border border-slate-400 p-2">
-                <strong>Adviser's Remark:</strong> ${escapeHtml(remark || '—')}
-              </div>
-            </div>
+          <div style="text-align:center"><b style="font-size:11pt">LANTING REGION NATIONAL HIGH SCHOOL</b><h3>LEARNER'S PERFORMANCE REPORT</h3>School Year ${escapeHtml(appState.activeSchoolYear)}</div>
+          <div style="display:grid;grid-template-columns: 1fr auto auto;gap:1mm 3mm;margin:2mm 0">
+            <div>Name: <b>${escapeHtml(learner.name)}</b></div><div>Age: <b>${escapeHtml(learner.age ?? '')}</b></div><div>Sex: <b>${escapeHtml(learner.sex)}</b></div>
+            <div>LRN: <b>${escapeHtml(learner.lrn)}</b></div><div>Grade: <b>${escapeHtml(sec.grade)}</b></div><div>Section: <b>${escapeHtml(sec.name)}</b></div>
           </div>
-
-          <div class="grid grid-cols-2 gap-8 mt-6 pt-4 text-center text-xs">
-            <div>
-              <div class="font-bold underline uppercase">${escapeHtml(sec.teacher)}</div>
-              <div class="text-[10px] text-slate-600">Class Adviser</div>
-            </div>
-            <div>
-              <div class="font-bold underline uppercase">${escapeHtml(appState.adminConfig.principalName || 'SCHOOL PRINCIPAL IV')}</div>
-              <div class="text-[10px] text-slate-600">School Principal</div>
-            </div>
-          </div>
-        </div>
-      `;
+          <div>Dear Parents,<p style="text-indent:12mm;margin:0">This Performance Report presents your child's progress and achievement in the different learning areas.</p><p style="text-indent:12mm;margin:0">The school welcomes you to reach out should you wish to know more about your child's learning and performance.</p></div>
+          <div class="sf9-pair" style="margin-top:2mm">${sig(principal,'School Head')}${sig(adviser,'Adviser')}</div>
+          <table class="sf9-grades"><colgroup><col style="width:38%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:10%"><col style="width:25%"></colgroup>
+          <thead><tr><th colspan="6">LEARNING PROGRESS AND ACHIEVEMENT</th></tr><tr><th rowspan="2">Learning Areas</th><th colspan="3">TERM</th><th rowspan="2">Final Grade</th><th rowspan="2">Remarks</th></tr><tr><th>Term 1</th><th>Term 2</th><th>Term 3</th></tr></thead>
+          <tbody>${rows}<tr><th colspan="4" style="text-align:right;font-style:italic">General Average</th><th>${genAvg}</th><td></td></tr></tbody></table>
+          <div style="margin-top:auto"><b>PERFORMANCE DESCRIPTORS</b><table class="sf9-descriptors"><tr><th>Grading Scale</th><th>Descriptors</th><th>Remarks</th></tr>${[['90–100','Advancing','Passed'],['80–89','Benchmarking','Passed'],['75–79','Connecting','Passed'],['65–74','Developing','Failed'],['0–64','Emerging','Failed']].map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</table></div>
+        </section>
+        <section class="sf9-panel">
+          <table><colgroup><col style="width:17%">${months.map(()=>'<col>').join('')}<col style="width:9%"></colgroup><tr><th>Month</th>${months.map(m=>'<th>'+m+'</th>').join('')}<th>Total</th></tr>${attRow('No. of Class Days','days')}${attRow('No. of Days Present','present')}${attRow('No. of Days Absent','absent')}</table>
+          <div style="margin-top:4mm"><h3>TEACHER'S COMMENTS / REMARKS</h3>${['Q1','Q2','Q3'].map((q,i)=>'<div style="border:0.6pt solid black;min-height:13mm;padding:1mm;overflow-wrap:anywhere;white-space:pre-wrap"><b>Term '+(i+1)+'</b><br>'+escapeHtml(learner.coreValues?.[q]?.remark || '')+'</div>').join('')}</div>
+          <div><h3>PARENT/S GUARDIAN'S SIGNATURE</h3>${[1,2,3].map(i=>'<div style="text-align:center;margin:2mm"><b>Term '+i+'</b> <span class="sf9-line" style="width:58mm"></span></div>').join('')}</div>
+          <div style="margin-top:3mm"><h3>CERTIFICATE OF TRANSFER</h3><p style="line-height:1.6;margin:3mm 0">This is to certify that the above-named learner has satisfactorily completed the requirements for the grade level indicated.</p><p style="margin:3mm 0">Admitted to Grade: <span class="sf9-line"></span></p><p style="margin:3mm 0">Eligible for Admission to Grade: <span class="sf9-line"></span></p><div class="sf9-pair"><div style="flex:1">Approved:</div>${sig(adviser,'Adviser')}</div><div style="width:48%;margin-top:3mm">${sig(principal,'School Head')}</div></div>
+          <div style="margin-top:auto"><h3>CANCELLATION OF ELIGIBILITY TO TRANSFER</h3><div class="sf9-pair" style="margin:2mm 0 5mm"><div>Admitted in: <span class="sf9-line"></span></div><div>Date: <span class="sf9-line"></span></div></div><div style="width:48%">${sig(principal,'School Head')}</div></div>
+        </section>
+      </div>`;
     }
 
     function printSingleSF9(learnerId) {
